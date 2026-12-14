@@ -1,0 +1,2566 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#090A0F" />
+  <title>CUAN GASPOL PRO — Misi Harian, Gacha &amp; Saldo DANA</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['Space Grotesk', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            void: '#090A0F',
+            surface: '#11141E',
+            surfaceAlt: '#181D2B',
+            electric: '#00F5A0',
+            electricCyan: '#00D9F5',
+            goldVip: '#FFD700',
+            amberDeep: '#FF9500',
+            crimsonHot: '#FF2E63',
+          },
+          boxShadow: {
+            neonGreen: '0 0 22px rgba(0, 245, 160, 0.35)',
+            neonGold: '0 0 24px rgba(255, 215, 0, 0.38)',
+            neonPink: '0 0 20px rgba(255, 46, 99, 0.35)',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background-color: #050609;
+      color: #F8FAFC;
+      overflow-x: hidden;
+    }
+
+    .font-display {
+      font-family: 'Space Grotesk', 'Inter', sans-serif;
+    }
+
+    /* Frame aplikasi Android modern terpusat di desktop */
+    .app-shell {
+      max-width: 480px;
+      min-height: 100vh;
+      margin: 0 auto;
+      background-color: #090A0F;
+      background-image:
+        radial-gradient(circle at 50% 0%, rgba(0, 245, 160, 0.11), transparent 48%),
+        linear-gradient(to right, rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+      background-size: 100% 100%, 24px 24px, 24px 24px;
+      position: relative;
+      padding-bottom: 92px;
+      border-left: 1px solid rgba(255, 255, 255, 0.06);
+      border-right: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    @media (max-width: 480px) {
+      .app-shell {
+        border-left: none;
+        border-right: none;
+      }
+    }
+
+    /* Ticker FOMO bergerak */
+    @keyframes tickerRun {
+      0% { transform: translateX(0%); }
+      100% { transform: translateX(-50%); }
+    }
+
+    .ticker-marquee {
+      display: flex;
+      width: max-content;
+      animation: tickerRun 32s linear infinite;
+    }
+
+    .ticker-marquee:hover {
+      animation-play-state: paused;
+    }
+
+    /* Kilau Mahkota VIP */
+    @keyframes crownPulse {
+      0%, 100% { transform: scale(1) rotate(-3deg); filter: drop-shadow(0 0 6px rgba(255, 215, 0, 0.6)); }
+      50% { transform: scale(1.12) rotate(3deg); filter: drop-shadow(0 0 12px rgba(255, 215, 0, 0.95)); }
+    }
+
+    .vip-crown-anim {
+      animation: crownPulse 2.2s ease-in-out infinite;
+    }
+
+    /* Roda Spin Hoki 8 Segmen (45 derajat tiap sektor) */
+    .wheel-stage {
+      position: relative;
+      width: 268px;
+      height: 268px;
+      margin: 0 auto;
+    }
+
+    .wheel-disc-8 {
+      width: 100%;
+      height: 100%;
+      border-radius: 9999px;
+      background: conic-gradient(
+        #00F5A0 0deg 45deg,
+        #161D2F 45deg 90deg,
+        #FFD700 90deg 135deg,
+        #1E2740 135deg 180deg,
+        #00D9F5 180deg 225deg,
+        #161D2F 225deg 270deg,
+        #FF2E63 270deg 315deg,
+        #1E2740 315deg 360deg
+      );
+      border: 4px solid #FFD700;
+      box-shadow: 0 0 28px rgba(0, 245, 160, 0.3), inset 0 0 20px rgba(0, 0, 0, 0.75);
+      transition: transform 4.1s cubic-bezier(0.12, 0.86, 0.16, 1);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .wheel-pointer-top {
+      position: absolute;
+      top: -12px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 25;
+      filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.85));
+    }
+
+    .wheel-center-btn {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 20;
+      width: 64px;
+      height: 64px;
+      border-radius: 9999px;
+      background: radial-gradient(circle at 30% 30%, #242E47, #090A0F);
+      border: 3px solid #00F5A0;
+      box-shadow: 0 0 18px rgba(0, 245, 160, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 11px;
+      letter-spacing: 0.05em;
+      color: #FFFFFF;
+    }
+
+    /* Sembunyikan scrollbar horizontal */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Toast Pop */
+    @keyframes slideToast {
+      0% { transform: translateY(-14px) scale(0.95); opacity: 0; }
+      100% { transform: translateY(0) scale(1); opacity: 1; }
+    }
+    .toast-pop {
+      animation: slideToast 0.22s ease-out forwards;
+    }
+
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 80;
+    }
+  </style>
+</head>
+<body class="select-none">
+
+  <!-- Canvas Konfeti -->
+  <canvas id="confettiCanvas"></canvas>
+
+  <!-- SHELL APLIKASI ANDROID -->
+  <div class="app-shell shadow-2xl">
+
+    <!-- TICKER FOMO LIVE -->
+    <div class="w-full bg-surfaceAlt/95 border-b border-electric/20 py-1.5 overflow-hidden text-[11px]">
+      <div id="fomoTicker" class="ticker-marquee flex items-center gap-7 px-3 font-medium text-slate-200">
+        <!-- Diisi otomatis via JS -->
+      </div>
+    </div>
+
+    <!-- 1. HEADER STICKY -->
+    <header class="sticky top-0 z-40 bg-void/92 backdrop-blur-xl border-b border-white/10 px-3.5 py-2.5 space-y-2.5">
+      <!-- Baris Atas: Logo + Status VIP + Tombol Admin Gear -->
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-electric to-electricCyan p-[1.5px] shadow-neonGreen shrink-0">
+            <div class="w-full h-full rounded-[10px] bg-void flex items-center justify-center">
+              <i data-lucide="zap" class="w-5 h-5 text-electric"></i>
+            </div>
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <h1 class="font-display text-base font-extrabold tracking-tight text-white truncate">
+                CUAN GASPOL <span class="text-electric">PRO</span>
+              </h1>
+            </div>
+            <div id="memberStatusPill" class="inline-flex items-center gap-1 text-[10px] font-bold text-slate-400">
+              <span>Member Gratis (1x Koin)</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5 shrink-0">
+          <!-- Tombol Cepat Upgrade / Status VIP -->
+          <button id="headerVipShortcutBtn" type="button" class="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-gradient-to-r from-goldVip to-amberDeep text-void font-black text-[11px] shadow-neonGold active:scale-95 transition">
+            <i data-lucide="crown" class="w-3.5 h-3.5"></i>
+            <span id="headerVipBtnText">VIP 2X</span>
+          </button>
+
+          <!-- Tombol Efek Suara -->
+          <button id="toggleAudioBtn" type="button" aria-label="Suara" class="p-2 rounded-xl bg-surface border border-white/10 text-slate-300 hover:text-electric transition active:scale-95">
+            <i id="audioIcon" data-lucide="volume-2" class="w-4 h-4 text-electric"></i>
+          </button>
+
+          <!-- Tombol Pengaturan Admin (Gear Icon Kecil di Pojok) -->
+          <button id="openAdminModalBtn" type="button" aria-label="Pengaturan Pemilik" title="Pengaturan Rekening DANA & Harga VIP" class="p-2 rounded-xl bg-surface border border-white/10 text-slate-400 hover:text-goldVip hover:border-goldVip/40 transition active:scale-95">
+            <i data-lucide="settings" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Baris Bawah: Saldo Koin, Tiket Spin, Streak Harian -->
+      <div class="grid grid-cols-3 gap-2">
+        <div class="rounded-2xl bg-surface border border-goldVip/25 px-2.5 py-1.5 flex items-center justify-between">
+          <div>
+            <div class="text-[10px] font-semibold text-slate-400">Saldo Koin</div>
+            <div id="uiCoins" class="font-display text-sm font-extrabold text-goldVip">650</div>
+          </div>
+          <div class="w-7 h-7 rounded-xl bg-goldVip/15 flex items-center justify-center text-goldVip">
+            <i data-lucide="coins" class="w-4 h-4"></i>
+          </div>
+        </div>
+
+        <div class="rounded-2xl bg-surface border border-electric/25 px-2.5 py-1.5 flex items-center justify-between">
+          <div>
+            <div class="text-[10px] font-semibold text-slate-400">Tiket Spin</div>
+            <div id="uiTickets" class="font-display text-sm font-extrabold text-electric">2 Tiket</div>
+          </div>
+          <div class="w-7 h-7 rounded-xl bg-electric/15 flex items-center justify-center text-electric">
+            <i data-lucide="ticket" class="w-4 h-4"></i>
+          </div>
+        </div>
+
+        <div class="rounded-2xl bg-surface border border-crimsonHot/30 px-2.5 py-1.5 flex items-center justify-between">
+          <div>
+            <div class="text-[10px] font-semibold text-slate-400">Streak</div>
+            <div id="uiStreak" class="font-display text-sm font-extrabold text-crimsonHot">3 Hari</div>
+          </div>
+          <div class="w-7 h-7 rounded-xl bg-crimsonHot/15 flex items-center justify-center text-crimsonHot">
+            <i data-lucide="flame" class="w-4 h-4"></i>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- KONTEN UTAMA -->
+    <main class="px-3.5 pt-3.5 space-y-4">
+
+      <!-- ========================================================= -->
+      <!-- TAB 1: MISI & ABSEN (BANYAK TUGAS & SISTEM KUNCI KETAT)   -->
+      <!-- ========================================================= -->
+      <section id="tab-misi" class="tab-section space-y-4">
+
+        <!-- Banner Pengali VIP (Jika Belum VIP) -->
+        <div id="vipMultiplierBanner" class="rounded-2xl bg-gradient-to-r from-[#1E1A10] via-surfaceAlt to-[#111C24] border border-goldVip/40 p-3.5 flex items-center justify-between gap-2.5 shadow-neonGold">
+          <div class="space-y-0.5">
+            <div class="inline-flex items-center gap-1 text-[10px] font-black uppercase tracking-wider text-goldVip">
+              <i data-lucide="crown" class="w-3.5 h-3.5 vip-crown-anim"></i>
+              <span>AKTIFKAN VIP SULTAN</span>
+            </div>
+            <p class="text-xs font-bold text-white leading-snug">
+              Gandakan semua hadiah tugas <span class="text-goldVip">2X LIPAT</span> + dapat <span class="text-electric">3 Tiket Spin</span> tiap hari!
+            </p>
+          </div>
+          <button id="bannerGoVipBtn" type="button" class="shrink-0 px-3 py-2 rounded-xl bg-goldVip text-void font-black text-xs hover:brightness-110 active:scale-95 transition">
+            Lihat VIP
+          </button>
+        </div>
+
+        <!-- Kalender Absen Harian 7 Hari -->
+        <div class="rounded-3xl bg-surface border border-white/10 p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <span class="text-[10px] font-extrabold uppercase tracking-wider text-electric">Absen Beruntun</span>
+              <h2 class="font-display text-base font-extrabold text-white">Kalender Check-in 7 Hari</h2>
+            </div>
+            <button id="claimCheckinBtn" type="button" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-electric to-electricCyan text-void font-black text-xs shadow-neonGreen hover:brightness-110 active:scale-95 transition">
+              Absen Hari Ini
+            </button>
+          </div>
+
+          <div id="checkinCalendarGrid" class="grid grid-cols-4 gap-2">
+            <!-- Diisi via JS (Hari 1-6 + Hari 7 Peti Utama lebar 2 kolom) -->
+          </div>
+        </div>
+
+        <!-- Header Daftar Tugas + Filter Kategori -->
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="font-display text-base font-extrabold text-white">Daftar Tugas Harian</h2>
+              <p class="text-[11px] text-slate-400">Kerjakan tugas dulu sampai selesai agar tombol klaim terbuka.</p>
+            </div>
+            <span id="taskProgressCounter" class="px-2.5 py-1 rounded-full bg-electric/15 text-electric text-xs font-extrabold">
+              0/13 Selesai
+            </span>
+          </div>
+
+          <!-- Filter Kategori Tugas -->
+          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+            <button data-task-cat="semua" type="button" class="task-cat-btn shrink-0 px-3 py-1.5 rounded-xl bg-electric text-void font-extrabold text-xs transition">
+              Semua (13)
+            </button>
+            <button data-task-cat="harian" type="button" class="task-cat-btn shrink-0 px-3 py-1.5 rounded-xl bg-surface border border-white/10 text-slate-300 font-bold text-xs transition">
+              Misi Harian (5)
+            </button>
+            <button data-task-cat="video" type="button" class="task-cat-btn shrink-0 px-3 py-1.5 rounded-xl bg-surface border border-white/10 text-slate-300 font-bold text-xs transition">
+              Video &amp; Sosmed (5)
+            </button>
+            <button data-task-cat="vip" type="button" class="task-cat-btn shrink-0 px-3 py-1.5 rounded-xl bg-surface border border-goldVip/30 text-goldVip font-bold text-xs transition">
+              👑 Ekstra VIP (3)
+            </button>
+          </div>
+
+          <!-- List Kartu Tugas -->
+          <div id="tasksContainer" class="space-y-2.5">
+            <!-- Diisi otomatis via JS -->
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- TAB 2: GACHA, SPIN & MINI GAME                            -->
+      <!-- ========================================================= -->
+      <section id="tab-gacha" class="tab-section hidden space-y-4">
+
+        <!-- Roda Spin Hoki Neon (8 Segmen) -->
+        <div class="rounded-3xl bg-surface border border-white/10 p-4 text-center space-y-3.5">
+          <div class="flex items-center justify-between">
+            <span class="px-2.5 py-1 rounded-full bg-electric/15 border border-electric/30 text-electric text-[10px] font-black">
+              RODA SPIN 8 SEGMEN
+            </span>
+            <span class="text-xs font-bold text-slate-300">
+              Tiketmu: <strong id="gachaTicketsCount" class="text-electric font-display text-sm">2</strong> 🎟️
+            </span>
+          </div>
+
+          <div>
+            <h2 class="font-display text-lg font-extrabold text-white">Spin Hoki Neon</h2>
+            <p class="text-[11px] text-slate-400">Menangkan hingga <strong class="text-goldVip">2.500 Koin</strong>, Tiket Gratis, atau Kupon Bonus!</p>
+          </div>
+
+          <!-- Roda 8 Sektor -->
+          <div class="wheel-stage my-2">
+            <div class="wheel-pointer-top">
+              <svg width="30" height="34" viewBox="0 0 30 34" fill="none">
+                <path d="M15 33L2.5 7.5C1.4 5.2 3.1 2.5 5.7 2.5H24.3C26.9 2.5 28.6 5.2 27.5 7.5L15 33Z" fill="#FFD700" stroke="#090A0F" stroke-width="2.5" />
+              </svg>
+            </div>
+
+            <div id="wheelDisc8" class="wheel-disc-8">
+              <!-- 8 label masing-masing rotasi 22.5 + i*45 -->
+              <div class="absolute inset-0 flex items-start justify-center pt-4" style="transform: rotate(22.5deg);">
+                <span class="text-[10px] font-black text-void">100 Koin</span>
+              </div>
+              <div class="absolute inset-0 flex items-start justify-center pt-4" style="transform: rotate(67.5deg);">
+                <span class="text-[10px] font-black text-white">500 Koin</span>
+              </div>
+              <div class="absolute inset-0 flex items-start justify-center pt-4" style="transform: rotate(112.5deg);">
+                <span class="text-[10px] font-black text-void">2.500 Koin</span>
+              </div>
+              <div class="absolute inset-0 flex items-start justify-center pt-4" style="transform: rotate(157.5deg);">
+                <span class="text-[10px] font-black text-electric">+2 Tiket</span>
+              </div>
+              <div class="absolute inset-0 flex items-start justify-center pt-4" style="transform: rotate(202.5deg);">
+                <span class="text-[10px] font-black text-void">250 Koin</span>
+              </div>
+              <div class="absolute inset-0 flex items-start justify-center pt-4" style="transform: rotate(247.5deg);">
+                <span class="text-[10px] font-black text-goldVip">1.000 Koin</span>
+              </div>
+              <div class="absolute inset-0 flex items-start justify-center pt-4" style="transform: rotate(292.5deg);">
+                <span class="text-[10px] font-black text-white">Voucher 50%</span>
+              </div>
+              <div class="absolute inset-0 flex items-start justify-center pt-4" style="transform: rotate(337.5deg);">
+                <span class="text-[10px] font-black text-slate-200">350 Koin</span>
+              </div>
+            </div>
+
+            <button id="wheelCenterBtn" type="button" class="wheel-center-btn hover:scale-105 active:scale-95 transition cursor-pointer">
+              PUTAR
+            </button>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <button id="spinNowBtn" type="button" class="py-3 px-3 rounded-2xl bg-gradient-to-r from-electric to-electricCyan text-void font-black text-xs shadow-neonGreen hover:brightness-110 active:scale-95 transition">
+              Putar Roda (1 🎟️)
+            </button>
+            <button id="exchangeCoinForTicketBtn" type="button" class="py-3 px-3 rounded-2xl bg-surfaceAlt border border-goldVip/35 text-goldVip font-extrabold text-xs hover:bg-white/5 active:scale-95 transition">
+              Beli Tiket (300 🪙)
+            </button>
+          </div>
+
+          <div class="rounded-2xl bg-void border border-white/10 p-3 text-left">
+            <div class="text-[10px] font-bold uppercase text-slate-400">Status Hadiah Spin</div>
+            <div id="spinLastResultText" class="text-xs font-extrabold text-white mt-0.5">Siap diputar! Uji keberuntunganmu sekarang.</div>
+          </div>
+        </div>
+
+        <!-- 3 Peti Misteri Harian -->
+        <div class="rounded-3xl bg-surface border border-white/10 p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <span class="text-[10px] font-extrabold uppercase tracking-wider text-goldVip">Gacha Harian</span>
+              <h3 class="font-display text-base font-extrabold text-white">3 Peti Misteri Harian</h3>
+            </div>
+            <span id="dailyChestLeftBadge" class="px-2.5 py-1 rounded-full bg-goldVip/15 text-goldVip text-xs font-extrabold">
+              3/3 Tersedia
+            </span>
+          </div>
+          <p class="text-[11px] text-slate-400">Buka gratis 3 peti setiap hari! Berisi koin acak hingga 1.200 Koin.</p>
+
+          <div id="dailyChestsGrid" class="grid grid-cols-3 gap-2.5">
+            <!-- Diisi via JS -->
+          </div>
+        </div>
+
+        <!-- Mini Game Reaksi Kilat -->
+        <div class="rounded-3xl bg-surface border border-white/10 p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <span class="text-[10px] font-extrabold uppercase tracking-wider text-electricCyan">Koin Tanpa Batas</span>
+              <h3 class="font-display text-base font-extrabold text-white">Mini Game Reaksi Kilat</h3>
+            </div>
+            <div class="text-right">
+              <div class="text-[10px] text-slate-400">Rekor</div>
+              <div id="miniGameBestMs" class="font-display text-xs font-extrabold text-electric">--- ms</div>
+            </div>
+          </div>
+
+          <p class="text-[11px] text-slate-400">
+            <strong class="text-white">Tahan</strong> tombol di bawah saat lampu merah menyala. Begitu berubah <strong class="text-electric">HIJAU</strong>, langsung <strong class="text-goldVip">LEPAS</strong> secepat kilat!
+          </p>
+
+          <div class="rounded-2xl bg-void border border-white/10 p-4 flex flex-col items-center gap-3">
+            <div class="flex items-center gap-3">
+              <div id="mgLight1" class="w-9 h-9 rounded-full bg-red-950 border-2 border-red-800/50 transition-all"></div>
+              <div id="mgLight2" class="w-9 h-9 rounded-full bg-red-950 border-2 border-red-800/50 transition-all"></div>
+              <div id="mgLight3" class="w-9 h-9 rounded-full bg-amber-950 border-2 border-amber-800/50 transition-all"></div>
+              <div id="mgLightGreen" class="w-11 h-11 rounded-full bg-emerald-950 border-2 border-emerald-800/50 transition-all"></div>
+            </div>
+
+            <div class="text-center">
+              <div id="mgStatusTitle" class="text-sm font-black text-white">Siap Uji Refleks?</div>
+              <div id="mgStatusSub" class="text-[11px] text-slate-400">Tahan tombol di bawah untuk mulai</div>
+            </div>
+
+            <button id="reactionHoldBtn" type="button" class="w-full py-4 rounded-2xl bg-gradient-to-r from-electric to-electricCyan text-void font-black text-sm shadow-neonGreen active:scale-95 transition touch-none">
+              ⚡ TAHAN TOMBOL DI SINI
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- TAB 3: TUKAR KOIN (13 PILIHAN HADIAH LENGKAP)             -->
+      <!-- ========================================================= -->
+      <section id="tab-tukar" class="tab-section hidden space-y-4">
+
+        <!-- Header Saldo & Filter -->
+        <div class="rounded-3xl bg-gradient-to-br from-surfaceAlt to-surface border border-goldVip/30 p-4 flex items-center justify-between">
+          <div>
+            <div class="text-[11px] font-semibold text-slate-400">Koin Siap Dicairkan</div>
+            <div id="redeemHeaderCoins" class="font-display text-2xl font-black text-goldVip">650 Koin</div>
+            <div class="text-[10px] text-electric mt-0.5">Estimasi setara ± Rp <span id="redeemRupiahEstimate">860</span></div>
+          </div>
+          <div class="w-12 h-12 rounded-2xl bg-goldVip/15 border border-goldVip/40 flex items-center justify-center text-goldVip">
+            <i data-lucide="wallet" class="w-6 h-6"></i>
+          </div>
+        </div>
+
+        <!-- Filter Kategori Hadiah -->
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+          <button data-reward-cat="semua" type="button" class="reward-cat-btn shrink-0 px-3 py-1.5 rounded-xl bg-goldVip text-void font-extrabold text-xs transition">
+            Semua (13)
+          </button>
+          <button data-reward-cat="ewallet" type="button" class="reward-cat-btn shrink-0 px-3 py-1.5 rounded-xl bg-surface border border-white/10 text-slate-300 font-bold text-xs transition">
+            Saldo E-Wallet (6)
+          </button>
+          <button data-reward-cat="pulsa" type="button" class="reward-cat-btn shrink-0 px-3 py-1.5 rounded-xl bg-surface border border-white/10 text-slate-300 font-bold text-xs transition">
+            Pulsa &amp; Kuota (4)
+          </button>
+          <button data-reward-cat="voucher" type="button" class="reward-cat-btn shrink-0 px-3 py-1.5 rounded-xl bg-surface border border-white/10 text-slate-300 font-bold text-xs transition">
+            Voucher &amp; Barang (3)
+          </button>
+        </div>
+
+        <!-- Grid 13 Pilihan Tukar Koin -->
+        <div id="redeemCatalogContainer" class="grid grid-cols-2 gap-2.5">
+          <!-- Diisi via JS -->
+        </div>
+
+        <!-- Riwayat Penukaran & Kode Voucher -->
+        <div class="rounded-3xl bg-surface border border-white/10 p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="font-display text-sm font-extrabold text-white">Riwayat Penukaran &amp; Voucher</h3>
+            <span id="redeemHistoryCount" class="text-xs font-bold text-electric">0 Transaksi</span>
+          </div>
+          <div id="redeemHistoryContainer" class="space-y-2">
+            <!-- Diisi via JS -->
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- TAB 4: MEMBER VIP (HARGA RAMAH & TRANSFER LANGSUNG DANA)  -->
+      <!-- ========================================================= -->
+      <section id="tab-vip" class="tab-section hidden space-y-4">
+
+        <!-- Hero VIP Sultan -->
+        <div class="rounded-3xl bg-gradient-to-br from-[#231C0D] via-surfaceAlt to-[#0F1824] border border-goldVip/50 p-4 space-y-3 shadow-neonGold relative overflow-hidden">
+          <div class="flex items-center justify-between">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-goldVip/20 border border-goldVip/40 text-goldVip text-[10px] font-black">
+              <i data-lucide="crown" class="w-3.5 h-3.5 vip-crown-anim"></i>
+              <span>MEMBERSHIP VIP SULTAN</span>
+            </span>
+            <span id="vipCurrentStatusTag" class="text-[11px] font-extrabold text-slate-300">Status: GRATIS</span>
+          </div>
+
+          <h2 class="font-display text-xl font-black text-white leading-tight">
+            Cuan Maksimal <span class="text-goldVip">2X Lebih Cepat</span>, Harga Ramah di Kantong!
+          </h2>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            Upgrade sekali langsung aktif! Bayar praktis lewat transfer <strong class="text-electricCyan">DANA</strong> langsung ke rekening pemilik aplikasi tanpa potongan admin ribet.
+          </p>
+
+          <!-- Tabel Perbandingan Gratis vs VIP -->
+          <div class="rounded-2xl bg-void/90 border border-white/10 p-3 space-y-2 text-xs">
+            <div class="grid grid-cols-12 font-extrabold text-slate-400 pb-1.5 border-b border-white/10 text-[11px]">
+              <div class="col-span-6">Keuntungan Fitur</div>
+              <div class="col-span-3 text-center">Gratis</div>
+              <div class="col-span-3 text-center text-goldVip">VIP 👑</div>
+            </div>
+            <div class="grid grid-cols-12 items-center py-1">
+              <div class="col-span-6 text-slate-200">Pengali Koin Tugas</div>
+              <div class="col-span-3 text-center text-slate-400">1x</div>
+              <div class="col-span-3 text-center font-black text-electric">2X LIPAT</div>
+            </div>
+            <div class="grid grid-cols-12 items-center py-1">
+              <div class="col-span-6 text-slate-200">Tiket Spin Harian</div>
+              <div class="col-span-3 text-center text-slate-400">1 Tiket</div>
+              <div class="col-span-3 text-center font-black text-goldVip">+3 / Hari</div>
+            </div>
+            <div class="grid grid-cols-12 items-center py-1">
+              <div class="col-span-6 text-slate-200">Misi Eksklusif VIP</div>
+              <div class="col-span-3 text-center text-crimsonHot">Terkunci</div>
+              <div class="col-span-3 text-center font-black text-electric">Terbuka ✓</div>
+            </div>
+            <div class="grid grid-cols-12 items-center py-1">
+              <div class="col-span-6 text-slate-200">Antrean Cair DANA</div>
+              <div class="col-span-3 text-center text-slate-400">Reguler</div>
+              <div class="col-span-3 text-center font-black text-electricCyan">Prioritas</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3 Pilihan Paket VIP Ramah Kantong -->
+        <div class="space-y-2.5">
+          <h3 class="font-display text-sm font-extrabold text-white">Pilih Paket VIP (Transfer DANA Langsung)</h3>
+          <div id="vipPackagesContainer" class="space-y-2.5">
+            <!-- Diisi via JS agar sinkron dengan harga dari Pengaturan Pemilik -->
+          </div>
+        </div>
+
+        <!-- Info Rekening DANA Tujuan Aktif -->
+        <div class="rounded-2xl bg-surface border border-electricCyan/30 p-3.5 flex items-center justify-between gap-2 text-xs">
+          <div>
+            <div class="text-[10px] font-bold uppercase text-electricCyan">Rekening DANA Resmi Penerima</div>
+            <div id="vipPreviewDanaNumber" class="font-display text-sm font-black text-white mt-0.5">0822-4544-0336</div>
+            <div id="vipPreviewDanaName" class="text-[11px] text-slate-400">a.n. Admin Cuan Gaspol</div>
+          </div>
+          <button id="quickCopyDanaBtn" type="button" class="px-3 py-2 rounded-xl bg-electricCyan/15 border border-electricCyan/40 text-electricCyan font-extrabold text-xs active:scale-95 transition">
+            Salin No.
+          </button>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- BOTTOM NAVIGATION BAR (4 TAB UTAMA) -->
+    <nav aria-label="Menu Utama Aplikasi" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] z-40 bg-void/95 backdrop-blur-xl border-t border-white/10 px-2 py-2">
+      <div class="grid grid-cols-4 gap-1">
+        <button data-nav-target="misi" type="button" class="bottom-nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl bg-electric/15 text-electric font-extrabold transition">
+          <i data-lucide="check-square" class="w-4 h-4"></i>
+          <span class="text-[10px] mt-1">Misi</span>
+        </button>
+
+        <button data-nav-target="gacha" type="button" class="bottom-nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-400 hover:text-white font-bold transition">
+          <i data-lucide="dices" class="w-4 h-4"></i>
+          <span class="text-[10px] mt-1">Gacha</span>
+        </button>
+
+        <button data-nav-target="tukar" type="button" class="bottom-nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-400 hover:text-white font-bold transition">
+          <i data-lucide="gift" class="w-4 h-4"></i>
+          <span class="text-[10px] mt-1">Tukar Koin</span>
+        </button>
+
+        <button data-nav-target="vip" type="button" class="bottom-nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-400 hover:text-goldVip font-bold transition">
+          <i data-lucide="crown" class="w-4 h-4 text-goldVip"></i>
+          <span class="text-[10px] mt-1 text-goldVip">VIP</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 1: SIMULASI PENGERJAAN TUGAS (TIMER / KUIS / VIDEO / KUNJUNGI)  -->
+  <!-- ===================================================================== -->
+  <div id="taskRunnerModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-sm p-4">
+    <div class="w-full max-w-[420px] rounded-3xl bg-surface border border-electric/40 p-5 shadow-neonGreen space-y-4">
+      <div class="flex items-center justify-between">
+        <span id="trCategoryTag" class="px-2.5 py-0.5 rounded-full bg-electric/15 text-electric text-[10px] font-black uppercase">
+          VERIFIKASI TUGAS
+        </span>
+        <button id="closeTaskRunnerBtn" type="button" class="p-1.5 rounded-xl text-slate-400 hover:text-white hover:bg-white/10">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div>
+        <h3 id="trTitle" class="font-display text-base font-extrabold text-white">Judul Tugas</h3>
+        <p id="trInstruction" class="text-xs text-slate-300 mt-1">Instruksi pengerjaan tugas...</p>
+      </div>
+
+      <!-- Area Interaktif Simulasi (Timer Video / Kunjungan / Kuis Singkat) -->
+      <div id="trInteractiveBox" class="rounded-2xl bg-void border border-white/10 p-4 space-y-3">
+        <!-- Diisi dinamis oleh JS -->
+      </div>
+
+      <button id="trFinishActionBtn" type="button" disabled class="w-full py-3 rounded-2xl bg-white/10 text-slate-400 font-black text-xs transition cursor-not-allowed">
+        Tunggu Verifikasi Selesai...
+      </button>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 2: FORM PENUKARAN KOIN (INPUT NOMOR DANA / HP TUJUAN)           -->
+  <!-- ===================================================================== -->
+  <div id="redeemFormModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-sm p-4">
+    <div class="w-full max-w-[420px] rounded-3xl bg-surface border border-goldVip/40 p-5 shadow-neonGold space-y-4">
+      <div class="flex items-center justify-between">
+        <span class="px-2.5 py-0.5 rounded-full bg-goldVip/15 text-goldVip text-[10px] font-black uppercase">
+          KONFIRMASI TUKAR KOIN
+        </span>
+        <button id="closeRedeemModalBtn" type="button" class="p-1.5 rounded-xl text-slate-400 hover:text-white hover:bg-white/10">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="rounded-2xl bg-void border border-white/10 p-3.5">
+        <div id="rfItemTitle" class="text-sm font-black text-white">Saldo DANA Rp 5.000</div>
+        <div id="rfItemCost" class="text-xs font-extrabold text-goldVip mt-0.5">Biaya: 3.500 Koin</div>
+      </div>
+
+      <div class="space-y-3">
+        <div>
+          <label for="rfTargetAccountInput" id="rfTargetLabel" class="block text-xs font-bold text-slate-300 mb-1">
+            Nomor DANA / HP Tujuan Pencairan
+          </label>
+          <input id="rfTargetAccountInput" type="text" placeholder="Contoh: 081234567890" class="w-full rounded-xl bg-void border border-white/15 px-3.5 py-2.5 text-sm font-semibold text-white focus:outline-none focus:border-electric" />
+        </div>
+
+        <div>
+          <label for="rfOwnerNameInput" class="block text-xs font-bold text-slate-300 mb-1">
+            Nama Penerima / Akun (Opsional)
+          </label>
+          <input id="rfOwnerNameInput" type="text" placeholder="Contoh: Budi Santoso" class="w-full rounded-xl bg-void border border-white/15 px-3.5 py-2.5 text-sm font-semibold text-white focus:outline-none focus:border-electric" />
+        </div>
+      </div>
+
+      <button id="confirmRedeemSubmitBtn" type="button" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-goldVip to-amberDeep text-void font-black text-xs shadow-neonGold hover:brightness-110 active:scale-95 transition">
+        Cairkan &amp; Potong Koin Sekarang
+      </button>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 3: CHECKOUT VIP & TRANSFER LANGSUNG KE DANA PEMILIK             -->
+  <!-- ===================================================================== -->
+  <div id="vipPaymentModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-sm p-4 overflow-y-auto">
+    <div class="w-full max-w-[430px] rounded-3xl bg-surface border border-goldVip/50 p-5 shadow-neonGold space-y-4 my-auto">
+      <div class="flex items-center justify-between">
+        <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-goldVip/20 text-goldVip text-[10px] font-black">
+          <i data-lucide="crown" class="w-3 h-3"></i>
+          <span>PEMBAYARAN VIP VIA DANA</span>
+        </span>
+        <button id="closeVipPayModalBtn" type="button" class="p-1.5 rounded-xl text-slate-400 hover:text-white hover:bg-white/10">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div>
+        <h3 id="vpPackageName" class="font-display text-base font-black text-white">Paket Populer 30 Hari</h3>
+        <p class="text-[11px] text-slate-400">Transfer tepat sesuai nominal unik di bawah langsung ke akun DANA resmi pemilik.</p>
+      </div>
+
+      <!-- Kartu Instruksi Transfer DANA -->
+      <div class="rounded-2xl bg-gradient-to-br from-[#0A2538] to-void border border-electricCyan/40 p-4 space-y-3">
+        <div class="flex items-center justify-between border-b border-white/10 pb-2.5">
+          <div>
+            <div class="text-[10px] font-bold uppercase text-electricCyan">Nomor DANA Tujuan</div>
+            <div id="vpTargetDanaNumber" class="font-display text-lg font-black text-white tracking-wide">0822-4544-0336</div>
+            <div id="vpTargetDanaOwner" class="text-[11px] text-slate-300">a.n. Admin Cuan Gaspol</div>
+          </div>
+          <button id="vpCopyDanaBtn" type="button" class="px-3 py-2 rounded-xl bg-electricCyan text-void font-black text-xs active:scale-95 transition">
+            Salin No.
+          </button>
+        </div>
+
+        <div class="flex items-center justify-between">
+          <div>
+            <div class="text-[10px] font-bold uppercase text-goldVip">Total Transfer (Termasuk Kode Unik)</div>
+            <div id="vpUniqueAmountText" class="font-display text-xl font-black text-goldVip">Rp 15.142</div>
+          </div>
+          <button id="vpCopyAmountBtn" type="button" class="px-3 py-1.5 rounded-xl bg-goldVip/20 border border-goldVip/40 text-goldVip font-extrabold text-xs active:scale-95 transition">
+            Salin Nominal
+          </button>
+        </div>
+      </div>
+
+      <!-- Form Konfirmasi Bukti Transfer -->
+      <div class="space-y-2.5">
+        <div>
+          <label for="vpSenderNameInput" class="block text-xs font-bold text-slate-300 mb-1">
+            Nama / Nomor DANA Pengirim <span class="text-crimsonHot">*</span>
+          </label>
+          <input id="vpSenderNameInput" type="text" placeholder="Contoh: Rian / 0857xxxx" class="w-full rounded-xl bg-void border border-white/15 px-3 py-2.5 text-xs font-semibold text-white focus:outline-none focus:border-goldVip" />
+        </div>
+        <div>
+          <label for="vpRefNoteInput" class="block text-xs font-bold text-slate-300 mb-1">
+            Catatan / 4 Digit Terakhir ID Transaksi DANA (Opsional)
+          </label>
+          <input id="vpRefNoteInput" type="text" placeholder="Contoh: Ref #8821" class="w-full rounded-xl bg-void border border-white/15 px-3 py-2.5 text-xs font-semibold text-white focus:outline-none focus:border-goldVip" />
+        </div>
+      </div>
+
+      <button id="confirmVipTransferBtn" type="button" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-electric to-electricCyan text-void font-black text-xs shadow-neonGreen hover:brightness-110 active:scale-95 transition">
+        ✓ Konfirmasi Sudah Transfer DANA
+      </button>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 4: PENGATURAN PEMILIK APLIKASI (NOMOR DANA, HARGA VIP & LOG)    -->
+  <!-- ===================================================================== -->
+  <div id="adminSettingsModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-sm p-4 overflow-y-auto">
+    <div class="w-full max-w-[440px] rounded-3xl bg-surface border border-white/20 p-5 shadow-2xl space-y-4 my-auto">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <i data-lucide="shield-check" class="w-5 h-5 text-goldVip"></i>
+          <h3 class="font-display text-base font-black text-white">Panel Pemilik Aplikasi</h3>
+        </div>
+        <button id="closeAdminModalBtn" type="button" class="p-1.5 rounded-xl text-slate-400 hover:text-white hover:bg-white/10">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <p class="text-[11px] text-slate-400">
+        Atur rekening DANA tujuan pembayaran VIP dan harga paket. Semua perubahan langsung tersimpan di perangkat ini.
+      </p>
+
+      <!-- Pengaturan Rekening DANA Tujuan -->
+      <div class="rounded-2xl bg-void border border-white/10 p-3.5 space-y-2.5">
+        <div class="text-xs font-extrabold text-electricCyan">Rekening DANA Penerima Pembayaran VIP</div>
+        <div>
+          <label for="adminDanaNumber" class="block text-[11px] text-slate-400 mb-1">Nomor HP Akun DANA Anda</label>
+          <input id="adminDanaNumber" type="text" class="w-full rounded-xl bg-surface border border-white/15 px-3 py-2 text-xs font-bold text-white" />
+        </div>
+        <div>
+          <label for="adminDanaOwner" class="block text-[11px] text-slate-400 mb-1">Nama Pemilik Rekening DANA</label>
+          <input id="adminDanaOwner" type="text" class="w-full rounded-xl bg-surface border border-white/15 px-3 py-2 text-xs font-bold text-white" />
+        </div>
+      </div>
+
+      <!-- Pengaturan Harga Paket VIP -->
+      <div class="rounded-2xl bg-void border border-white/10 p-3.5 space-y-2.5">
+        <div class="text-xs font-extrabold text-goldVip">Harga Paket VIP (Rupiah)</div>
+        <div class="grid grid-cols-3 gap-2">
+          <div>
+            <label for="adminPrice7d" class="block text-[10px] text-slate-400 mb-1">7 Hari (Rp)</label>
+            <input id="adminPrice7d" type="number" class="w-full rounded-xl bg-surface border border-white/15 px-2.5 py-2 text-xs font-bold text-white" />
+          </div>
+          <div>
+            <label for="adminPrice30d" class="block text-[10px] text-slate-400 mb-1">30 Hari (Rp)</label>
+            <input id="adminPrice30d" type="number" class="w-full rounded-xl bg-surface border border-white/15 px-2.5 py-2 text-xs font-bold text-white" />
+          </div>
+          <div>
+            <label for="adminPriceLife" class="block text-[10px] text-slate-400 mb-1">Lifetime (Rp)</label>
+            <input id="adminPriceLife" type="number" class="w-full rounded-xl bg-surface border border-white/15 px-2.5 py-2 text-xs font-bold text-white" />
+          </div>
+        </div>
+      </div>
+
+      <button id="saveAdminConfigBtn" type="button" class="w-full py-3 rounded-2xl bg-gradient-to-r from-goldVip to-amberDeep text-void font-black text-xs shadow-neonGold active:scale-95 transition">
+        Simpan Pengaturan Pemilik
+      </button>
+
+      <!-- Log Pemasukan VIP dari Pengguna -->
+      <div class="rounded-2xl bg-void border border-white/10 p-3.5 space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-extrabold text-electric">Log Pembayaran VIP Masuk</span>
+          <span id="adminTotalIncomeBadge" class="text-[11px] font-black text-goldVip">Total: Rp 0</span>
+        </div>
+        <div id="adminVipLogsList" class="max-h-36 overflow-y-auto space-y-1.5 text-[11px]">
+          <div class="text-slate-500">Belum ada transaksi upgrade VIP masuk.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Stack -->
+  <div id="toastStack" class="fixed top-20 left-1/2 -translate-x-1/2 w-full max-w-[440px] px-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'cuan_gaspol_pro_v1';
+
+      // ============================================================
+      // DATA AWAL & KONFIGURASI DEFAULT
+      // ============================================================
+      const defaultState = {
+        coins: 650,
+        tickets: 2,
+        streakDays: 3,
+        checkedInToday: false,
+        isVip: false,
+        vipPlanName: '',
+        soundEnabled: true,
+        dailyChestsOpened: [false, false, false],
+        bestReactionMs: null,
+        adminConfig: {
+          danaNumber: '082245440336',
+          danaOwner: 'Admin Cuan Gaspol',
+          price7d: 5000,
+          price30d: 15000,
+          priceLife: 39000
+        },
+        vipPaymentLogs: [],
+        redeemHistory: [],
+        // Status tugas: 'locked' (Belum Dikerjakan) | 'ready' (Siap Diklaim) | 'claimed' (Selesai)
+        taskStatuses: {}
+      };
+
+      // Daftar 13 Tugas Harian & Misi Spesial (Sistem Kunci Ketat)
+      const masterTasks = [
+        // Kategori: harian (5)
+        {
+          id: 't-h1',
+          category: 'harian',
+          vipOnly: false,
+          icon: 'flame',
+          title: 'Pemanasan Mesin Pagi (10 Detik)',
+          desc: 'Tahan fokus di halaman promo partner selama 10 detik',
+          baseCoins: 180,
+          tickets: 0,
+          mode: 'timer',
+          duration: 10,
+          promptText: 'Memverifikasi kunjungan sponsor pagi hari. Tunggu hitung mundur selesai untuk membuka kunci hadiah!'
+        },
+        {
+          id: 't-h2',
+          category: 'harian',
+          vipOnly: false,
+          icon: 'help-circle',
+          title: 'Kuis Kilat Cerdas Cuan',
+          desc: 'Jawab 1 pertanyaan ringan seputar fitur aplikasi',
+          baseCoins: 220,
+          tickets: 1,
+          mode: 'quiz',
+          question: 'Berapa kali lipat bonus koin tugas jika kamu mengaktifkan status VIP SULTAN?',
+          options: ['1.5x Lipat', '2x Lipat (+100%)', 'Sama saja'],
+          correctIndex: 1
+        },
+        {
+          id: 't-h3',
+          category: 'harian',
+          vipOnly: false,
+          icon: 'compass',
+          title: 'Jelajah Katalog Hadiah DANA',
+          desc: 'Buka dan lihat daftar pencairan saldo DANA hari ini',
+          baseCoins: 150,
+          tickets: 0,
+          mode: 'visit',
+          duration: 6,
+          promptText: 'Meninjau ketersediaan stok voucher & saldo e-wallet hari ini...'
+        },
+        {
+          id: 't-h4',
+          category: 'harian',
+          vipOnly: false,
+          icon: 'zap',
+          title: 'Main 1x Game Reaksi Kilat',
+          desc: 'Selesaikan 1 putaran mini game lampu start di tab Gacha',
+          baseCoins: 250,
+          tickets: 1,
+          mode: 'minigame',
+          promptText: 'Tugas ini otomatis terbuka setelah kamu menyelesaikan 1x putaran di Mini Game Reaksi Kilat!'
+        },
+        {
+          id: 't-h5',
+          category: 'harian',
+          vipOnly: false,
+          icon: 'shield',
+          title: 'Verifikasi Keamanan Dompet',
+          desc: 'Konfirmasi status akun aktif harian dalam 7 detik',
+          baseCoins: 160,
+          tickets: 0,
+          mode: 'timer',
+          duration: 7,
+          promptText: 'Melakukan pengecekan integritas saldo koin & tiket spin...'
+        },
+
+        // Kategori: video (5)
+        {
+          id: 't-v1',
+          category: 'video',
+          vipOnly: false,
+          icon: 'play-circle',
+          title: 'Tonton Video Iklan Sponsor #1',
+          desc: 'Tonton tayangan singkat selama 8 detik hingga tuntas',
+          baseCoins: 240,
+          tickets: 0,
+          mode: 'video',
+          duration: 8,
+          promptText: 'Tayangan Video Partner: "Promo Cashback E-Wallet & Aksesoris Terlengkap 2026"'
+        },
+        {
+          id: 't-v2',
+          category: 'video',
+          vipOnly: false,
+          icon: 'film',
+          title: 'Tonton Video Iklan Sponsor #2',
+          desc: 'Tonton cuplikan aplikasi partner selama 10 detik',
+          baseCoins: 280,
+          tickets: 1,
+          mode: 'video',
+          duration: 10,
+          promptText: 'Tayangan Video Partner: "Flash Sale Kuota Internet & Pulsa All Operator"'
+        },
+        {
+          id: 't-v3',
+          category: 'video',
+          vipOnly: false,
+          icon: 'share-2',
+          title: 'Bagikan Kode Undangan ke Teman',
+          desc: 'Salin & bagikan link ajakan aplikasi ke WhatsApp / grup',
+          baseCoins: 300,
+          tickets: 1,
+          mode: 'share',
+          promptText: 'Klik tombol di bawah untuk menyalin link referral pribadimu dan membuka hadiah!'
+        },
+        {
+          id: 't-v4',
+          category: 'video',
+          vipOnly: false,
+          icon: 'thumbs-up',
+          title: 'Sukai Postingan Komunitas',
+          desc: 'Beri dukungan pada postingan pemenang hadiah minggu ini',
+          baseCoins: 190,
+          tickets: 0,
+          mode: 'visit',
+          duration: 6,
+          promptText: 'Membuka halaman komunitas & mencatat dukunganmu...'
+        },
+        {
+          id: 't-v5',
+          category: 'video',
+          vipOnly: false,
+          icon: 'star',
+          title: 'Beri Rating Bintang 5 Aplikasi',
+          desc: 'Kirim ulasan positif untuk mendukung pengembangan aplikasi',
+          baseCoins: 350,
+          tickets: 1,
+          mode: 'quiz',
+          question: 'Apakah kamu siap panen saldo DANA setiap hari di CUAN GASPOL PRO?',
+          options: ['Siap Gaspol Terus!', 'Nanti dulu'],
+          correctIndex: 0
+        },
+
+        // Kategori: vip (3 Eksklusif VIP)
+        {
+          id: 't-vip1',
+          category: 'vip',
+          vipOnly: true,
+          icon: 'crown',
+          title: 'Misi Sultan: Bonus Harian VIP',
+          desc: 'Klaim koin besar khusus pemegang lencana VIP SULTAN',
+          baseCoins: 600,
+          tickets: 2,
+          mode: 'timer',
+          duration: 5,
+          promptText: 'Memverifikasi status VIP SULTAN untuk membuka brankas koin eksklusif...'
+        },
+        {
+          id: 't-vip2',
+          category: 'vip',
+          vipOnly: true,
+          icon: 'gem',
+          title: 'Tonton Video Eksklusif VIP High-Reward',
+          desc: 'Tayangan sponsor VIP dengan bayaran koin super tinggi',
+          baseCoins: 750,
+          tickets: 1,
+          mode: 'video',
+          duration: 8,
+          promptText: 'Memutar tayangan sponsor premium khusus member VIP...'
+        },
+        {
+          id: 't-vip3',
+          category: 'vip',
+          vipOnly: true,
+          icon: 'trophy',
+          title: 'Tantangan Kuis Sultan VIP',
+          desc: 'Jawab 1 pertanyaan mudah berhadiah 900 Koin (1.800 Koin VIP!)',
+          baseCoins: 900,
+          tickets: 2,
+          mode: 'quiz',
+          question: 'Metode pembayaran tercepat untuk upgrade VIP di CUAN GASPOL PRO adalah?',
+          options: ['Transfer DANA Langsung', 'Kirim Surat Pos'],
+          correctIndex: 0
+        }
+      ];
+
+      // Katalog 13 Hadiah Tukar Koin
+      const redeemCatalog = [
+        // E-Wallet (6)
+        { id: 'rw-dana2', cat: 'ewallet', badge: 'DANA', color: 'text-electricCyan', title: 'Saldo DANA Rp 2.000', cost: 1500, targetLabel: 'Nomor Akun DANA Tujuan' },
+        { id: 'rw-dana5', cat: 'ewallet', badge: 'DANA', color: 'text-electricCyan', title: 'Saldo DANA Rp 5.000', cost: 3500, targetLabel: 'Nomor Akun DANA Tujuan' },
+        { id: 'rw-dana10', cat: 'ewallet', badge: 'DANA', color: 'text-electricCyan', title: 'Saldo DANA Rp 10.000', cost: 6800, targetLabel: 'Nomor Akun DANA Tujuan' },
+        { id: 'rw-dana25', cat: 'ewallet', badge: 'DANA', color: 'text-electricCyan', title: 'Saldo DANA Rp 25.000', cost: 16000, targetLabel: 'Nomor Akun DANA Tujuan' },
+        { id: 'rw-dana50', cat: 'ewallet', badge: 'DANA', color: 'text-electricCyan', title: 'Saldo DANA Rp 50.000', cost: 30000, targetLabel: 'Nomor Akun DANA Tujuan' },
+        { id: 'rw-gopay10', cat: 'ewallet', badge: 'GOPAY / OVO', color: 'text-electric', title: 'GoPay / OVO / ShopeePay Rp 10.000', cost: 7000, targetLabel: 'Nomor HP E-Wallet Tujuan' },
+
+        // Pulsa & Kuota (4)
+        { id: 'rw-pulsa5', cat: 'pulsa', badge: 'PULSA', color: 'text-goldVip', title: 'Pulsa All Operator Rp 5.000', cost: 3800, targetLabel: 'Nomor HP Tujuan Pulsa' },
+        { id: 'rw-pulsa10', cat: 'pulsa', badge: 'PULSA', color: 'text-goldVip', title: 'Pulsa All Operator Rp 10.000', cost: 7200, targetLabel: 'Nomor HP Tujuan Pulsa' },
+        { id: 'rw-kuota3', cat: 'pulsa', badge: 'DATA', color: 'text-electricCyan', title: 'Paket Data Internet 3GB (30 Hari)', cost: 5500, targetLabel: 'Nomor HP Tujuan Kuota' },
+        { id: 'rw-kuota10', cat: 'pulsa', badge: 'DATA', color: 'text-electricCyan', title: 'Paket Data Internet 10GB Full', cost: 14500, targetLabel: 'Nomor HP Tujuan Kuota' },
+
+        // Voucher & Barang (3)
+        { id: 'rw-vouch50', cat: 'voucher', badge: 'VOUCHER', color: 'text-crimsonHot', title: 'Voucher Belanja Diskon 50%', cost: 2200, targetLabel: 'Nomor WA Pengiriman Kode' },
+        { id: 'rw-tws', cat: 'voucher', badge: 'GADGET', color: 'text-goldVip', title: 'Earphone TWS Gaming Bass Pro', cost: 24000, targetLabel: 'Nomor WA & Alamat Singkat' },
+        { id: 'rw-jacket', cat: 'voucher', badge: 'MERCH', color: 'text-electric', title: 'Jaket Hoodie Eksklusif Gaspol', cost: 35000, targetLabel: 'Nomor WA & Ukuran (M/L/XL)' }
+      ];
+
+      // ============================================================
+      // LOAD & SAVE STATE (LOCALSTORAGE)
+      // ============================================================
+      let state = loadState();
+      let currentTaskCategory = 'semua';
+      let currentRewardCategory = 'semua';
+      let activeTaskModalTimer = null;
+      let selectedRedeemItem = null;
+      let selectedVipCheckout = null;
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return JSON.parse(JSON.stringify(defaultState));
+          const parsed = JSON.parse(raw);
+          const mergedAdmin = {
+            ...defaultState.adminConfig,
+            ...(parsed.adminConfig || {})
+          };
+          if (mergedAdmin.danaNumber === '0812-3456-7890' || mergedAdmin.danaNumber === '082245440436') {
+            mergedAdmin.danaNumber = defaultState.adminConfig.danaNumber;
+          }
+          return {
+            ...JSON.parse(JSON.stringify(defaultState)),
+            ...parsed,
+            adminConfig: mergedAdmin
+          };
+        } catch (err) {
+          return JSON.parse(JSON.stringify(defaultState));
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          // Abaikan jika storage penuh
+        }
+      }
+
+      // ============================================================
+      // WEB AUDIO API (EFEK SUARA INTERAKTIF)
+      // ============================================================
+      let audioCtx = null;
+      function playSound(kind = 'tap') {
+        if (!state.soundEnabled) return;
+        try {
+          if (!audioCtx) {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (Ctx) audioCtx = new Ctx();
+          }
+          if (!audioCtx) return;
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+
+          const now = audioCtx.currentTime;
+          if (kind === 'tap') {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(660, now);
+            osc.frequency.exponentialRampToValueAtTime(920, now + 0.055);
+            gain.gain.setValueAtTime(0.06, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now);
+            osc.stop(now + 0.065);
+          } else if (kind === 'tick') {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(500, now);
+            gain.gain.setValueAtTime(0.045, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.035);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now);
+            osc.stop(now + 0.04);
+          } else if (kind === 'coin') {
+            const notes = [587.33, 783.99, 1046.5, 1318.5];
+            notes.forEach((f, i) => {
+              const osc = audioCtx.createOscillator();
+              const gain = audioCtx.createGain();
+              osc.type = 'triangle';
+              osc.frequency.setValueAtTime(f, now + i * 0.065);
+              gain.gain.setValueAtTime(0.08, now + i * 0.065);
+              gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.065 + 0.2);
+              osc.connect(gain);
+              gain.connect(audioCtx.destination);
+              osc.start(now + i * 0.065);
+              osc.stop(now + i * 0.065 + 0.22);
+            });
+          } else if (kind === 'warn') {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(185, now);
+            osc.frequency.linearRampToValueAtTime(135, now + 0.18);
+            gain.gain.setValueAtTime(0.07, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now);
+            osc.stop(now + 0.21);
+          }
+        } catch (e) {}
+      }
+
+      function hapticPulse(pattern = 25) {
+        if (state.soundEnabled && navigator.vibrate) {
+          try {
+            navigator.vibrate(pattern);
+          } catch (e) {}
+        }
+      }
+
+      // ============================================================
+      // KONFETI KEMENANGAN
+      // ============================================================
+      const confettiList = [];
+      let confettiFrame = null;
+
+      function triggerConfetti() {
+        const canvas = document.getElementById('confettiCanvas');
+        if (!canvas) return;
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        const palette = ['#00F5A0', '#FFD700', '#00D9F5', '#FF2E63', '#FFFFFF'];
+
+        for (let i = 0; i < 80; i++) {
+          confettiList.push({
+            x: canvas.width * 0.5 + (Math.random() - 0.5) * 160,
+            y: canvas.height * 0.42,
+            vx: (Math.random() - 0.5) * 12,
+            vy: -Math.random() * 10 - 3,
+            w: Math.random() * 7 + 4,
+            h: Math.random() * 4 + 3,
+            color: palette[Math.floor(Math.random() * palette.length)],
+            angle: Math.random() * 360,
+            spin: (Math.random() - 0.5) * 12,
+            life: 90 + Math.random() * 25
+          });
+        }
+
+        if (!confettiFrame) drawConfetti();
+      }
+
+      function drawConfetti() {
+        const canvas = document.getElementById('confettiCanvas');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        for (let i = confettiList.length - 1; i >= 0; i--) {
+          const p = confettiList[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.34;
+          p.angle += p.spin;
+          p.life -= 1;
+
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate((p.angle * Math.PI) / 180);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          ctx.restore();
+
+          if (p.life <= 0 || p.y > canvas.height + 20) {
+            confettiList.splice(i, 1);
+          }
+        }
+
+        if (confettiList.length > 0) {
+          confettiFrame = requestAnimationFrame(drawConfetti);
+        } else {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          confettiFrame = null;
+        }
+      }
+
+      // ============================================================
+      // TOAST NOTIFIKASI & COPY AMAN
+      // ============================================================
+      function notifyToast(message, style = 'green') {
+        const stack = document.getElementById('toastStack');
+        if (!stack) return;
+        const el = document.createElement('div');
+        const borderClass =
+          style === 'gold'
+            ? 'border-goldVip/60'
+            : style === 'pink'
+            ? 'border-crimsonHot/60'
+            : 'border-electric/60';
+        el.className = `toast-pop pointer-events-auto rounded-2xl bg-surfaceAlt/95 backdrop-blur-md border ${borderClass} px-4 py-3 text-xs font-bold text-white shadow-2xl`;
+        el.textContent = message;
+        stack.appendChild(el);
+
+        setTimeout(() => {
+          el.style.opacity = '0';
+          el.style.transform = 'translateY(-8px)';
+          el.style.transition = 'all 0.2s ease';
+          setTimeout(() => el.remove(), 220);
+        }, 2700);
+      }
+
+      function copyToClipboardSafe(text, label = 'Teks') {
+        try {
+          const tmp = document.createElement('input');
+          tmp.value = text;
+          document.body.appendChild(tmp);
+          tmp.select();
+          document.execCommand('copy');
+          document.body.removeChild(tmp);
+          playSound('tap');
+          notifyToast(`📋 ${label} (${text}) berhasil disalin!`, 'green');
+        } catch (e) {
+          notifyToast(`${label}: ${text}`, 'gold');
+        }
+      }
+
+      // ============================================================
+      // TICKER FOMO LIVE
+      // ============================================================
+      function initFomoTicker() {
+        const el = document.getElementById('fomoTicker');
+        if (!el) return;
+        const items = [
+          '💸 @Dimas_R15 baru saja menarik Saldo DANA Rp 10.000!',
+          '👑 @Nadia_Cuan baru upgrade ke VIP SULTAN (2x Koin)!',
+          '🪙 @Fajar_Tuner klaim +600 Koin dari Misi Video Sponsor!',
+          '🎡 @Siti_Mio menang JACKPOT 2.500 Koin di Roda Spin Neon!',
+          '⚡ @Budi_Gaspol cetak rekor 164 ms di Mini Game Reaksi!',
+          '💸 @Rendra_MX mencairkan Saldo DANA Rp 25.000 (Berhasil)!'
+        ];
+        const joined = items.map(t => `<span class="shrink-0">${t}</span>`).join('<span class="text-electric">•</span>');
+        el.innerHTML = `${joined}<span class="text-electric">•</span>${joined}`;
+      }
+
+      // ============================================================
+      // NAVIGASI TAB BAWAH
+      // ============================================================
+      function switchMainTab(targetKey) {
+        document.querySelectorAll('.tab-section').forEach(sec => sec.classList.add('hidden'));
+        document.getElementById(`tab-${targetKey}`)?.classList.remove('hidden');
+
+        document.querySelectorAll('.bottom-nav-btn').forEach(btn => {
+          const isMatch = btn.getAttribute('data-nav-target') === targetKey;
+          btn.className = isMatch
+            ? 'bottom-nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl bg-electric/15 text-electric font-extrabold transition'
+            : 'bottom-nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-400 hover:text-white font-bold transition';
+        });
+
+        playSound('tap');
+      }
+
+      // ============================================================
+      // RENDER HEADER & STATUS VIP
+      // ============================================================
+      function renderHeaderAndVipUI() {
+        document.getElementById('uiCoins').textContent = state.coins.toLocaleString('id-ID');
+        document.getElementById('uiTickets').textContent = `${state.tickets} Tiket`;
+        document.getElementById('uiStreak').textContent = `${state.streakDays} Hari`;
+        document.getElementById('gachaTicketsCount').textContent = String(state.tickets);
+        document.getElementById('redeemHeaderCoins').textContent = `${state.coins.toLocaleString('id-ID')} Koin`;
+        document.getElementById('redeemRupiahEstimate').textContent = Math.floor(state.coins * 1.35).toLocaleString('id-ID');
+
+        const statusPill = document.getElementById('memberStatusPill');
+        const headerVipBtnText = document.getElementById('headerVipBtnText');
+        const vipBanner = document.getElementById('vipMultiplierBanner');
+        const vipStatusTag = document.getElementById('vipCurrentStatusTag');
+
+        if (state.isVip) {
+          statusPill.innerHTML = `
+            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-goldVip/20 border border-goldVip/50 text-goldVip font-black text-[10px]">
+              👑 VIP SULTAN (2X KOIN)
+            </span>
+          `;
+          headerVipBtnText.textContent = 'VIP AKTIF';
+          if (vipBanner) vipBanner.classList.add('hidden');
+          if (vipStatusTag) {
+            vipStatusTag.textContent = `Status: VIP AKTIF (${state.vipPlanName || 'Sultan'})`;
+            vipStatusTag.className = 'text-[11px] font-black text-goldVip';
+          }
+        } else {
+          statusPill.innerHTML = `<span>Member Gratis (1x Koin)</span>`;
+          headerVipBtnText.textContent = 'VIP 2X';
+          if (vipBanner) vipBanner.classList.remove('hidden');
+          if (vipStatusTag) {
+            vipStatusTag.textContent = 'Status: GRATIS';
+            vipStatusTag.className = 'text-[11px] font-extrabold text-slate-400';
+          }
+        }
+
+        // Preview DANA di Tab VIP
+        document.getElementById('vipPreviewDanaNumber').textContent = state.adminConfig.danaNumber;
+        document.getElementById('vipPreviewDanaName').textContent = `a.n. ${state.adminConfig.danaOwner}`;
+      }
+
+      // ============================================================
+      // RENDER KALENDER ABSEN 7 HARI
+      // ============================================================
+      function renderCheckinCalendar() {
+        const grid = document.getElementById('checkinCalendarGrid');
+        const btn = document.getElementById('claimCheckinBtn');
+        if (!grid || !btn) return;
+
+        const baseRewards = [100, 150, 200, 250, 350, 500, 1500];
+        const mult = state.isVip ? 2 : 1;
+        const nextDay = state.checkedInToday ? state.streakDays : state.streakDays + 1;
+
+        if (state.checkedInToday) {
+          btn.textContent = 'Sudah Absen ✓';
+          btn.disabled = true;
+          btn.className = 'px-3.5 py-2 rounded-xl bg-white/10 text-slate-400 font-extrabold text-xs cursor-not-allowed';
+        } else {
+          const rwd = baseRewards[Math.min(6, nextDay - 1)] * mult;
+          btn.textContent = `Absen Hari ${nextDay} (+${rwd})`;
+          btn.disabled = false;
+          btn.className = 'px-3.5 py-2 rounded-xl bg-gradient-to-r from-electric to-electricCyan text-void font-black text-xs shadow-neonGreen hover:brightness-110 active:scale-95 transition';
+        }
+
+        grid.innerHTML = baseRewards
+          .map((amt, idx) => {
+            const day = idx + 1;
+            const totalAmt = amt * mult;
+            const isSeventh = day === 7;
+            const isDone = day <= state.streakDays;
+            const isTarget = !state.checkedInToday && day === state.streakDays + 1;
+
+            let cardCls = 'bg-void border-white/10 text-slate-400';
+            if (isDone) cardCls = 'bg-electric/15 border-electric/45 text-electric';
+            else if (isTarget) cardCls = 'bg-goldVip/20 border-goldVip text-white shadow-neonGold';
+            else if (isSeventh) cardCls = 'bg-gradient-to-r from-goldVip/20 to-void border-goldVip/50 text-goldVip';
+
+            return `
+              <div class="${isSeventh ? 'col-span-2' : ''} rounded-2xl border ${cardCls} p-2.5 flex flex-col items-center justify-center text-center">
+                <span class="text-[10px] font-extrabold uppercase">Hari ${day}</span>
+                <span class="text-sm font-black mt-0.5">${isDone ? '✓ Selesai' : isSeventh ? `👑 +${totalAmt} & 3🎟️` : `+${totalAmt}`}</span>
+              </div>
+            `;
+          })
+          .join('');
+      }
+
+      // ============================================================
+      // RENDER 13 TUGAS HARIAN (SISTEM KUNCI KETAT)
+      // ============================================================
+      function renderTasksList() {
+        const container = document.getElementById('tasksContainer');
+        const counter = document.getElementById('taskProgressCounter');
+        if (!container || !counter) return;
+
+        const doneTotal = masterTasks.filter(t => state.taskStatuses[t.id] === 'claimed').length;
+        counter.textContent = `${doneTotal}/${masterTasks.length} Selesai`;
+
+        const filtered = masterTasks.filter(t => {
+          if (currentTaskCategory === 'semua') return true;
+          return t.category === currentTaskCategory;
+        });
+
+        const mult = state.isVip ? 2 : 1;
+
+        container.innerHTML = filtered
+          .map(task => {
+            const status = state.taskStatuses[task.id] || 'locked'; // locked | ready | claimed
+            const finalCoins = task.baseCoins * mult;
+            const isVipBlocked = task.vipOnly && !state.isVip;
+
+            let actionBtnHtml = '';
+            let rewardBadgeHtml = '';
+
+            if (isVipBlocked) {
+              rewardBadgeHtml = `
+                <span class="inline-flex items-center gap-1 text-[11px] font-black text-goldVip">
+                  <i data-lucide="lock" class="w-3 h-3"></i> TERKUNCI (KHUSUS VIP)
+                </span>
+              `;
+              actionBtnHtml = `
+                <button type="button" data-action="need-vip" class="task-action-btn shrink-0 px-3 py-2 rounded-xl bg-goldVip/20 border border-goldVip/50 text-goldVip font-black text-[11px] active:scale-95 transition">
+                  👑 Buka VIP
+                </button>
+              `;
+            } else if (status === 'locked') {
+              rewardBadgeHtml = `
+                <span class="inline-flex items-center gap-1 text-[11px] font-extrabold text-slate-400">
+                  <i data-lucide="lock" class="w-3 h-3 text-crimsonHot"></i>
+                  <span>TERKUNCI • +${finalCoins} Koin${task.tickets ? ` +${task.tickets}🎟️` : ''}</span>
+                </span>
+              `;
+              actionBtnHtml = `
+                <button type="button" data-action="start" data-task-id="${task.id}" class="task-action-btn shrink-0 px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-black text-[11px] shadow-md active:scale-95 transition">
+                  Kerjakan Misi
+                </button>
+              `;
+            } else if (status === 'ready') {
+              rewardBadgeHtml = `
+                <span class="inline-flex items-center gap-1 text-[11px] font-black text-electric">
+                  <i data-lucide="unlock" class="w-3 h-3"></i>
+                  <span>TERBUKA! +${finalCoins} Koin${task.tickets ? ` +${task.tickets}🎟️` : ''}</span>
+                </span>
+              `;
+              actionBtnHtml = `
+                <button type="button" data-action="claim" data-task-id="${task.id}" class="task-action-btn shrink-0 px-3 py-2 rounded-xl bg-gradient-to-r from-electric to-electricCyan text-void font-black text-[11px] shadow-neonGreen animate-pulse active:scale-95 transition">
+                  Klaim +${finalCoins}
+                </button>
+              `;
+            } else {
+              rewardBadgeHtml = `
+                <span class="inline-flex items-center gap-1 text-[11px] font-bold text-slate-500">
+                  ✓ Hadiah +${finalCoins} Koin Telah Diklaim
+                </span>
+              `;
+              actionBtnHtml = `
+                <button type="button" disabled class="shrink-0 px-3 py-2 rounded-xl bg-white/5 text-slate-500 font-extrabold text-[11px] cursor-not-allowed">
+                  Selesai
+                </button>
+              `;
+            }
+
+            return `
+              <div class="rounded-2xl bg-surface border ${
+                status === 'ready'
+                  ? 'border-electric/60'
+                  : task.vipOnly
+                  ? 'border-goldVip/30'
+                  : status === 'claimed'
+                  ? 'border-white/5 opacity-60'
+                  : 'border-white/10'
+              } p-3.5 flex items-center justify-between gap-2.5">
+                <div class="flex items-start gap-2.5 min-w-0">
+                  <div class="w-9 h-9 rounded-xl ${
+                    task.vipOnly ? 'bg-goldVip/15 text-goldVip' : 'bg-surfaceAlt text-electric'
+                  } flex items-center justify-center shrink-0 mt-0.5">
+                    <i data-lucide="${task.icon}" class="w-4 h-4"></i>
+                  </div>
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-1.5">
+                      <h3 class="text-xs font-extrabold text-white truncate">${task.title}</h3>
+                      ${state.isVip ? '<span class="px-1.5 py-0.2 rounded bg-goldVip/20 text-goldVip text-[9px] font-black">2X</span>' : ''}
+                    </div>
+                    <p class="text-[11px] text-slate-400 line-clamp-1 mt-0.5">${task.desc}</p>
+                    <div class="mt-1">${rewardBadgeHtml}</div>
+                  </div>
+                </div>
+                ${actionBtnHtml}
+              </div>
+            `;
+          })
+          .join('');
+
+        if (window.lucide) window.lucide.createIcons();
+      }
+
+      // ============================================================
+      // MODAL VERIFIKASI TUGAS (TIMER / KUIS / SHARE / MINIGAME)
+      // ============================================================
+      function openTaskRunner(taskId) {
+        const task = masterTasks.find(t => t.id === taskId);
+        if (!task) return;
+
+        if (task.vipOnly && !state.isVip) {
+          playSound('warn');
+          notifyToast('👑 Tugas ini khusus member VIP SULTAN!', 'gold');
+          switchMainTab('vip');
+          return;
+        }
+
+        if (task.mode === 'minigame') {
+          playSound('tap');
+          notifyToast('⚡ Mainkan 1x Game Reaksi di bawah untuk membuka tugas ini!', 'green');
+          switchMainTab('gacha');
+          return;
+        }
+
+        const modal = document.getElementById('taskRunnerModal');
+        const catTag = document.getElementById('trCategoryTag');
+        const titleEl = document.getElementById('trTitle');
+        const instEl = document.getElementById('trInstruction');
+        const boxEl = document.getElementById('trInteractiveBox');
+        const finishBtn = document.getElementById('trFinishActionBtn');
+
+        if (activeTaskModalTimer) {
+          clearInterval(activeTaskModalTimer);
+          activeTaskModalTimer = null;
+        }
+
+        catTag.textContent = task.vipOnly ? 'MISI EKSKLUSIF VIP' : 'VERIFIKASI TUGAS';
+        titleEl.textContent = task.title;
+        instEl.textContent = task.promptText || task.desc;
+
+        finishBtn.disabled = true;
+        finishBtn.className = 'w-full py-3 rounded-2xl bg-white/10 text-slate-400 font-black text-xs transition cursor-not-allowed';
+        finishBtn.textContent = 'Selesaikan Aktivitas di Atas...';
+
+        const unlockTaskNow = () => {
+          state.taskStatuses[task.id] = 'ready';
+          saveState();
+          renderTasksList();
+          playSound('coin');
+          hapticPulse(30);
+          closeTaskRunner();
+          notifyToast(`🔓 Tugas selesai! Silakan klik tombol Klaim +${task.baseCoins * (state.isVip ? 2 : 1)} Koin.`, 'green');
+        };
+
+        if (task.mode === 'timer' || task.mode === 'video' || task.mode === 'visit') {
+          let secLeft = task.duration || 8;
+          const totalSec = secLeft;
+          const isVideo = task.mode === 'video';
+
+          boxEl.innerHTML = `
+            <div class="flex items-center justify-between text-xs font-bold">
+              <span class="text-electricCyan">${isVideo ? '🎬 Memutar Tayangan Partner...' : '⏳ Verifikasi Aktivitas...'}</span>
+              <span id="trTimerCount" class="font-display text-sm font-black text-goldVip">${secLeft} detik</span>
+            </div>
+            <div class="w-full h-2.5 rounded-full bg-surface overflow-hidden">
+              <div id="trTimerBar" class="h-full bg-gradient-to-r from-electric to-goldVip transition-all duration-300" style="width: 5%;"></div>
+            </div>
+            <p class="text-[11px] text-slate-400">Jangan tutup jendela ini sampai hitung mundur selesai.</p>
+          `;
+
+          activeTaskModalTimer = setInterval(() => {
+            secLeft -= 1;
+            const countEl = document.getElementById('trTimerCount');
+            const barEl = document.getElementById('trTimerBar');
+            if (countEl) countEl.textContent = `${Math.max(0, secLeft)} detik`;
+            if (barEl) {
+              const pct = Math.min(100, Math.round(((totalSec - secLeft) / totalSec) * 100));
+              barEl.style.width = `${pct}%`;
+            }
+            playSound('tick');
+
+            if (secLeft <= 0) {
+              clearInterval(activeTaskModalTimer);
+              activeTaskModalTimer = null;
+              finishBtn.disabled = false;
+              finishBtn.className = 'w-full py-3 rounded-2xl bg-gradient-to-r from-electric to-electricCyan text-void font-black text-xs shadow-neonGreen active:scale-95 transition cursor-pointer';
+              finishBtn.textContent = '✓ Selesai & Buka Tombol Klaim';
+              finishBtn.onclick = unlockTaskNow;
+            }
+          }, 1000);
+        } else if (task.mode === 'quiz') {
+          boxEl.innerHTML = `
+            <div class="text-xs font-extrabold text-white">${task.question}</div>
+            <div class="space-y-2 pt-1">
+              ${task.options
+                .map(
+                  (opt, idx) => `
+                  <button type="button" data-opt-idx="${idx}" class="quiz-opt-btn w-full text-left px-3.5 py-2.5 rounded-xl bg-surface border border-white/15 hover:border-electric text-xs font-bold text-slate-200 transition">
+                    ${opt}
+                  </button>
+                `
+                )
+                .join('')}
+            </div>
+          `;
+
+          boxEl.querySelectorAll('.quiz-opt-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const chosen = Number(btn.getAttribute('data-opt-idx'));
+              if (chosen === task.correctIndex) {
+                btn.className = 'w-full text-left px-3.5 py-2.5 rounded-xl bg-electric/20 border border-electric text-xs font-black text-electric';
+                playSound('tap');
+                finishBtn.disabled = false;
+                finishBtn.className = 'w-full py-3 rounded-2xl bg-gradient-to-r from-electric to-electricCyan text-void font-black text-xs shadow-neonGreen active:scale-95 transition cursor-pointer';
+                finishBtn.textContent = '✓ Jawaban Benar! Buka Hadiah';
+                finishBtn.onclick = unlockTaskNow;
+              } else {
+                btn.className = 'w-full text-left px-3.5 py-2.5 rounded-xl bg-crimsonHot/20 border border-crimsonHot text-xs font-bold text-crimsonHot';
+                playSound('warn');
+                notifyToast('Jawaban kurang tepat, coba pilih jawaban lainnya!', 'pink');
+              }
+            });
+          });
+        } else if (task.mode === 'share') {
+          const refLink = 'https://cuangaspolpro.app/invite/VIP88';
+          boxEl.innerHTML = `
+            <div class="text-[11px] text-slate-300">Link Referral Pribadi Kamu:</div>
+            <div class="flex items-center justify-between gap-2 bg-surface rounded-xl px-3 py-2 border border-white/10">
+              <span class="font-mono text-[11px] text-electric truncate">${refLink}</span>
+              <button id="trCopyShareBtn" type="button" class="shrink-0 px-2.5 py-1 rounded-lg bg-electric text-void font-black text-[11px]">
+                Salin &amp; Bagikan
+              </button>
+            </div>
+          `;
+          document.getElementById('trCopyShareBtn')?.addEventListener('click', () => {
+            copyToClipboardSafe(refLink, 'Link Referral');
+            finishBtn.disabled = false;
+            finishBtn.className = 'w-full py-3 rounded-2xl bg-gradient-to-r from-electric to-electricCyan text-void font-black text-xs shadow-neonGreen active:scale-95 transition cursor-pointer';
+            finishBtn.textContent = '✓ Konfirmasi Sudah Bagikan';
+            finishBtn.onclick = unlockTaskNow;
+          });
+        }
+
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        playSound('tap');
+      }
+
+      function closeTaskRunner() {
+        if (activeTaskModalTimer) {
+          clearInterval(activeTaskModalTimer);
+          activeTaskModalTimer = null;
+        }
+        const modal = document.getElementById('taskRunnerModal');
+        modal?.classList.add('hidden');
+        modal?.classList.remove('flex');
+      }
+
+      // ============================================================
+      // RODA SPIN HOKI 8 SEGMEN & 3 PETI MISTERI HARIAN
+      // ============================================================
+      const spinWheelSegments = [
+        { label: '+100 Koin', coins: 100, tickets: 0 },
+        { label: '+500 Koin', coins: 500, tickets: 0 },
+        { label: 'JACKPOT +2.500 Koin!', coins: 2500, tickets: 0 },
+        { label: '+2 Tiket Spin Gratis!', coins: 50, tickets: 2 },
+        { label: '+250 Koin', coins: 250, tickets: 0 },
+        { label: '+1.000 Koin Sultan!', coins: 1000, tickets: 0 },
+        { label: 'Kupon Diskon 50% + 150 Koin', coins: 150, tickets: 0, coupon: true },
+        { label: '+350 Koin', coins: 350, tickets: 0 }
+      ];
+      let wheelSpinning = false;
+      let currentWheelAngle = 0;
+
+      function runSpinWheel8() {
+        if (wheelSpinning) return;
+        if (state.tickets <= 0) {
+          playSound('warn');
+          notifyToast('🎟️ Tiket Spin habis! Selesaikan misi atau tukar 300 Koin.', 'pink');
+          return;
+        }
+
+        wheelSpinning = true;
+        state.tickets -= 1;
+        saveState();
+        renderHeaderAndVipUI();
+
+        const disc = document.getElementById('wheelDisc8');
+        const statusTxt = document.getElementById('spinLastResultText');
+        if (statusTxt) statusTxt.textContent = 'Roda sedang berputar kencang...';
+
+        const segIdx = Math.floor(Math.random() * spinWheelSegments.length);
+        const prize = spinWheelSegments[segIdx];
+
+        const centerDeg = segIdx * 45 + 22.5;
+        const targetMod = (360 - centerDeg + 360) % 360;
+        const curMod = ((currentWheelAngle % 360) + 360) % 360;
+        let diff = targetMod - curMod;
+        if (diff < 0) diff += 360;
+
+        currentWheelAngle += 5 * 360 + diff + (Math.floor(Math.random() * 12) - 6);
+        if (disc) disc.style.transform = `rotate(${currentWheelAngle}deg)`;
+
+        let ticks = 0;
+        const tInt = setInterval(() => {
+          ticks++;
+          playSound('tick');
+          if (ticks >= 20) clearInterval(tInt);
+        }, 170);
+
+        setTimeout(() => {
+          clearInterval(tInt);
+          state.coins += prize.coins;
+          state.tickets += prize.tickets;
+
+          if (prize.coupon) {
+            state.redeemHistory.unshift({
+              title: 'Kupon Belanja Diskon 50% (Spin)',
+              target: 'Voucher Digital',
+              code: `SPIN50-${Math.floor(1000 + Math.random() * 9000)}`,
+              status: 'Berhasil',
+              time: 'Baru saja'
+            });
+          }
+
+          saveState();
+          renderHeaderAndVipUI();
+          renderRedeemHistory();
+          playSound('coin');
+          hapticPulse([30, 40, 70]);
+          triggerConfetti();
+
+          if (statusTxt) statusTxt.textContent = `🎉 Selamat! Kamu mendapat: ${prize.label}`;
+          notifyToast(`🎉 Menang ${prize.label}!`, 'gold');
+          wheelSpinning = false;
+        }, 4150);
+      }
+
+      function renderDailyChests() {
+        const grid = document.getElementById('dailyChestsGrid');
+        const badge = document.getElementById('dailyChestLeftBadge');
+        if (!grid || !badge) return;
+
+        const left = state.dailyChestsOpened.filter(x => !x).length;
+        badge.textContent = `${left}/3 Tersedia`;
+
+        const names = ['Peti Perunggu', 'Peti Zamrud', 'Peti Emas'];
+        grid.innerHTML = state.dailyChestsOpened
+          .map((opened, idx) => {
+            return `
+              <button
+                type="button"
+                data-chest-idx="${idx}"
+                ${opened ? 'disabled' : ''}
+                class="daily-chest-btn rounded-2xl border ${
+                  opened
+                    ? 'bg-void border-white/5 opacity-50 cursor-not-allowed'
+                    : 'bg-gradient-to-b from-surfaceAlt to-void border-goldVip/40 hover:border-goldVip active:scale-95'
+                } p-3 flex flex-col items-center justify-center gap-1.5 text-center transition"
+              >
+                <div class="w-9 h-9 rounded-xl ${opened ? 'bg-white/5 text-slate-500' : 'bg-goldVip/15 text-goldVip'} flex items-center justify-center">
+                  <i data-lucide="${opened ? 'package-open' : 'package'}" class="w-5 h-5"></i>
+                </div>
+                <span class="text-[11px] font-extrabold text-white">${names[idx]}</span>
+                <span class="text-[10px] font-bold ${opened ? 'text-slate-500' : 'text-electric'}">
+                  ${opened ? 'Terbuka' : 'Buka Gratis'}
+                </span>
+              </button>
+            `;
+          })
+          .join('');
+
+        if (window.lucide) window.lucide.createIcons();
+      }
+
+      // ============================================================
+      // MINI GAME REAKSI KILAT
+      // ============================================================
+      const reactionGame = {
+        status: 'idle', // idle | wait | go | cool
+        timers: [],
+        goTime: 0
+      };
+
+      function resetReactionLights(l1, l2, l3, lg) {
+        document.getElementById('mgLight1').className = `w-9 h-9 rounded-full border-2 transition-all ${
+          l1 ? 'bg-red-500 border-red-200 shadow-[0_0_20px_#ef4444]' : 'bg-red-950 border-red-800/50'
+        }`;
+        document.getElementById('mgLight2').className = `w-9 h-9 rounded-full border-2 transition-all ${
+          l2 ? 'bg-red-500 border-red-200 shadow-[0_0_20px_#ef4444]' : 'bg-red-950 border-red-800/50'
+        }`;
+        document.getElementById('mgLight3').className = `w-9 h-9 rounded-full border-2 transition-all ${
+          l3 ? 'bg-amber-400 border-amber-100 shadow-[0_0_20px_#fbbf24]' : 'bg-amber-950 border-amber-800/50'
+        }`;
+        document.getElementById('mgLightGreen').className = `w-11 h-11 rounded-full border-2 transition-all ${
+          lg ? 'bg-electric border-white shadow-[0_0_28px_#00F5A0] scale-110' : 'bg-emerald-950 border-emerald-800/50'
+        }`;
+      }
+
+      function handleReactionDown(e) {
+        e.preventDefault();
+        if (reactionGame.status !== 'idle') return;
+        reactionGame.status = 'wait';
+        reactionGame.timers.forEach(t => clearTimeout(t));
+        reactionGame.timers = [];
+
+        playSound('tap');
+        hapticPulse(20);
+
+        const title = document.getElementById('mgStatusTitle');
+        const sub = document.getElementById('mgStatusSub');
+        const btn = document.getElementById('reactionHoldBtn');
+
+        title.textContent = 'Tahan Terus... Jangan Lepas!';
+        title.className = 'text-sm font-black text-goldVip';
+        sub.textContent = 'Lepas begitu lampu HIJAU menyala';
+        btn.textContent = '🔥 MENUNGGU LAMPU HIJAU...';
+
+        resetReactionLights(true, false, false, false);
+
+        reactionGame.timers.push(
+          setTimeout(() => {
+            if (reactionGame.status === 'wait') {
+              resetReactionLights(true, true, false, false);
+              playSound('tick');
+            }
+          }, 600),
+          setTimeout(() => {
+            if (reactionGame.status === 'wait') {
+              resetReactionLights(true, true, true, false);
+              playSound('tick');
+            }
+          }, 1200),
+          setTimeout(() => {
+            if (reactionGame.status === 'wait') {
+              reactionGame.status = 'go';
+              reactionGame.goTime = performance.now();
+              resetReactionLights(false, false, false, true);
+              title.textContent = 'HIJAU! LEPAS SEKARANG!';
+              title.className = 'text-base font-black text-electric';
+              sub.textContent = 'LEPAS JARIMU SECEPAT KILAT!';
+              btn.textContent = '🟢 LEPAS SEKARANG!';
+              playSound('tap');
+              hapticPulse(30);
+            }
+          }, 1750 + Math.floor(Math.random() * 1800))
+        );
+      }
+
+      function handleReactionUp(e) {
+        e.preventDefault();
+        if (reactionGame.status === 'idle' || reactionGame.status === 'cool') return;
+
+        reactionGame.timers.forEach(t => clearTimeout(t));
+        reactionGame.timers = [];
+
+        const title = document.getElementById('mgStatusTitle');
+        const sub = document.getElementById('mgStatusSub');
+        const btn = document.getElementById('reactionHoldBtn');
+
+        if (reactionGame.status === 'wait') {
+          reactionGame.status = 'cool';
+          resetReactionLights(true, true, true, false);
+          playSound('warn');
+          title.textContent = '❌ Terlalu Cepat (Jump Start)!';
+          title.className = 'text-sm font-black text-crimsonHot';
+          sub.textContent = 'Tunggu sampai lampu hijau menyala dulu.';
+          btn.textContent = 'Tunggu Sebentar...';
+
+          setTimeout(() => {
+            reactionGame.status = 'idle';
+            resetReactionLights(false, false, false, false);
+            title.textContent = 'Siap Uji Refleks?';
+            title.className = 'text-sm font-black text-white';
+            sub.textContent = 'Tahan tombol di bawah untuk mulai';
+            btn.textContent = '⚡ TAHAN TOMBOL DI SINI';
+          }, 1100);
+          return;
+        }
+
+        if (reactionGame.status === 'go') {
+          const ms = Math.max(88, Math.round(performance.now() - reactionGame.goTime));
+          reactionGame.status = 'cool';
+
+          let reward = ms < 230 ? 120 : ms <= 390 ? 75 : 40;
+          if (state.isVip) reward *= 2;
+
+          state.coins += reward;
+          if (state.bestReactionMs === null || ms < state.bestReactionMs) {
+            state.bestReactionMs = ms;
+            document.getElementById('miniGameBestMs').textContent = `${ms} ms`;
+          }
+
+          // Otomatis membuka tugas harian 't-h4' jika masih locked
+          if ((state.taskStatuses['t-h4'] || 'locked') === 'locked') {
+            state.taskStatuses['t-h4'] = 'ready';
+            notifyToast('🔓 Misi Harian "Main 1x Game Reaksi" terbuka! Klaim di tab Misi.', 'green');
+          }
+
+          saveState();
+          renderHeaderAndVipUI();
+          renderTasksList();
+          playSound('coin');
+          hapticPulse([25, 45]);
+          if (ms < 240) triggerConfetti();
+
+          title.textContent = `🏁 Reaksi ${ms} ms (+${reward} Koin!)`;
+          title.className = 'text-sm font-black text-goldVip';
+          sub.textContent = state.isVip ? 'Termasuk bonus 2X Lipat VIP!' : 'Main lagi setelah jeda 1 detik';
+          btn.textContent = 'Cooldown 1 Detik...';
+
+          setTimeout(() => {
+            reactionGame.status = 'idle';
+            resetReactionLights(false, false, false, false);
+            btn.textContent = '⚡ TAHAN TOMBOL DI SINI';
+          }, 1050);
+        }
+      }
+
+      // ============================================================
+      // RENDER KATALOG TUKAR KOIN (13 HADIAH) & RIWAYAT
+      // ============================================================
+      function renderRedeemCatalog() {
+        const container = document.getElementById('redeemCatalogContainer');
+        if (!container) return;
+
+        const filtered = redeemCatalog.filter(item => {
+          if (currentRewardCategory === 'semua') return true;
+          return item.cat === currentRewardCategory;
+        });
+
+        container.innerHTML = filtered
+          .map(item => {
+            const enough = state.coins >= item.cost;
+            return `
+              <div class="rounded-2xl bg-surface border border-white/10 p-3.5 flex flex-col justify-between gap-2.5">
+                <div>
+                  <span class="inline-block px-2 py-0.5 rounded-md bg-void text-[10px] font-black ${item.color}">
+                    ${item.badge}
+                  </span>
+                  <h4 class="text-xs font-extrabold text-white mt-1.5 leading-snug">${item.title}</h4>
+                </div>
+                <div class="pt-2 border-t border-white/5 space-y-2">
+                  <div class="flex items-center justify-between text-[11px]">
+                    <span class="text-slate-400">Harga:</span>
+                    <span class="font-display font-black text-goldVip">${item.cost.toLocaleString('id-ID')} 🪙</span>
+                  </div>
+                  <button
+                    type="button"
+                    data-redeem-id="${item.id}"
+                    class="open-redeem-btn w-full py-2 rounded-xl text-[11px] font-black transition active:scale-95 ${
+                      enough
+                        ? 'bg-gradient-to-r from-electric to-electricCyan text-void shadow-neonGreen hover:brightness-110'
+                        : 'bg-white/10 text-slate-300 hover:bg-white/15'
+                    }"
+                  >
+                    Tukar Sekarang
+                  </button>
+                </div>
+              </div>
+            `;
+          })
+          .join('');
+      }
+
+      function renderRedeemHistory() {
+        const container = document.getElementById('redeemHistoryContainer');
+        const countBadge = document.getElementById('redeemHistoryCount');
+        if (!container || !countBadge) return;
+
+        countBadge.textContent = `${state.redeemHistory.length} Transaksi`;
+
+        if (state.redeemHistory.length === 0) {
+          container.innerHTML = `
+            <div class="rounded-2xl bg-void border border-white/5 p-3.5 text-center text-[11px] text-slate-400">
+              Belum ada penukaran koin. Kumpulkan koin dari misi dan tukarkan saldo DANA pertamamu!
+            </div>
+          `;
+          return;
+        }
+
+        container.innerHTML = state.redeemHistory
+          .map(h => `
+            <div class="rounded-2xl bg-void border border-electric/25 p-3 flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="text-xs font-extrabold text-white truncate">${h.title}</div>
+                <div class="text-[10px] text-slate-400 truncate">Tujuan: ${h.target} • ${h.time}</div>
+                <div class="font-mono text-[11px] font-bold text-goldVip mt-0.5">Kode: ${h.code}</div>
+              </div>
+              <div class="flex flex-col items-end gap-1 shrink-0">
+                <span class="px-2 py-0.5 rounded-full bg-electric/15 text-electric text-[10px] font-black">${h.status}</span>
+                <button type="button" data-copy-trx="${h.code}" class="copy-trx-btn text-[10px] font-bold text-electricCyan underline">
+                  Salin Kode
+                </button>
+              </div>
+            </div>
+          `)
+          .join('');
+      }
+
+      // ============================================================
+      // RENDER PAKET VIP & ALUR PEMBAYARAN DANA PEMILIK
+      // ============================================================
+      function renderVipPackages() {
+        const container = document.getElementById('vipPackagesContainer');
+        if (!container) return;
+
+        const cfg = state.adminConfig;
+        const plans = [
+          {
+            id: 'vip-7d',
+            name: 'Paket Hemat 7 Hari',
+            price: Number(cfg.price7d) || 5000,
+            bonusTickets: 5,
+            tag: 'COBA DULU',
+            popular: false
+          },
+          {
+            id: 'vip-30d',
+            name: 'Paket Populer 30 Hari',
+            price: Number(cfg.price30d) || 15000,
+            bonusTickets: 15,
+            tag: 'PALING LARIS 🔥',
+            popular: true
+          },
+          {
+            id: 'vip-life',
+            name: 'Paket Sultan Selamanya (Lifetime)',
+            price: Number(cfg.priceLife) || 39000,
+            bonusTickets: 50,
+            tag: 'SEKALI BAYAR SELAMANYA',
+            popular: false
+          }
+        ];
+
+        container.innerHTML = plans
+          .map(p => `
+            <div class="rounded-2xl ${
+              p.popular ? 'bg-gradient-to-r from-[#241E10] to-surfaceAlt border-2 border-goldVip shadow-neonGold' : 'bg-surface border border-white/10'
+            } p-4 flex items-center justify-between gap-3">
+              <div>
+                <span class="inline-block px-2 py-0.5 rounded-md ${
+                  p.popular ? 'bg-goldVip text-void' : 'bg-white/10 text-slate-300'
+                } text-[9px] font-black uppercase">
+                  ${p.tag}
+                </span>
+                <h4 class="text-sm font-black text-white mt-1">${p.name}</h4>
+                <p class="text-[11px] text-slate-300 mt-0.5">2X Koin Tugas + Langsung <strong class="text-electric">+${p.bonusTickets} Tiket Spin</strong></p>
+                <div class="font-display text-base font-black text-goldVip mt-1">
+                  Rp ${p.price.toLocaleString('id-ID')}
+                </div>
+              </div>
+              <button
+                type="button"
+                data-plan-id="${p.id}"
+                data-plan-name="${p.name}"
+                data-plan-price="${p.price}"
+                data-plan-tickets="${p.bonusTickets}"
+                class="choose-vip-plan-btn shrink-0 px-3.5 py-2.5 rounded-xl bg-gradient-to-r from-goldVip to-amberDeep text-void font-black text-xs hover:brightness-110 active:scale-95 transition"
+              >
+                Pilih Paket
+              </button>
+            </div>
+          `)
+          .join('');
+      }
+
+      function openVipCheckoutModal(plan) {
+        const uniqueDigits = Math.floor(101 + Math.random() * 898); // 3 digit kode unik (101-998)
+        const totalUniqueAmount = plan.price + uniqueDigits;
+
+        selectedVipCheckout = {
+          ...plan,
+          uniqueDigits,
+          totalUniqueAmount
+        };
+
+        document.getElementById('vpPackageName').textContent = plan.name;
+        document.getElementById('vpTargetDanaNumber').textContent = state.adminConfig.danaNumber;
+        document.getElementById('vpTargetDanaOwner').textContent = `a.n. ${state.adminConfig.danaOwner}`;
+        document.getElementById('vpUniqueAmountText').textContent = `Rp ${totalUniqueAmount.toLocaleString('id-ID')}`;
+        document.getElementById('vpSenderNameInput').value = '';
+        document.getElementById('vpRefNoteInput').value = '';
+
+        const modal = document.getElementById('vipPaymentModal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        playSound('tap');
+      }
+
+      // ============================================================
+      // RENDER ADMIN SETTINGS & LOG PEMASUKAN DANA
+      // ============================================================
+      function renderAdminModalValues() {
+        document.getElementById('adminDanaNumber').value = state.adminConfig.danaNumber;
+        document.getElementById('adminDanaOwner').value = state.adminConfig.danaOwner;
+        document.getElementById('adminPrice7d').value = state.adminConfig.price7d;
+        document.getElementById('adminPrice30d').value = state.adminConfig.price30d;
+        document.getElementById('adminPriceLife').value = state.adminConfig.priceLife;
+
+        const logsEl = document.getElementById('adminVipLogsList');
+        const totalBadge = document.getElementById('adminTotalIncomeBadge');
+
+        const totalRp = state.vipPaymentLogs.reduce((acc, item) => acc + (item.amount || 0), 0);
+        totalBadge.textContent = `Total: Rp ${totalRp.toLocaleString('id-ID')}`;
+
+        if (state.vipPaymentLogs.length === 0) {
+          logsEl.innerHTML = `<div class="text-slate-500">Belum ada transaksi upgrade VIP masuk.</div>`;
+        } else {
+          logsEl.innerHTML = state.vipPaymentLogs
+            .map(
+              log => `
+              <div class="rounded-xl bg-surface border border-white/10 p-2 flex items-center justify-between gap-2">
+                <div>
+                  <div class="font-bold text-white">${log.sender} • <span class="text-goldVip">${log.plan}</span></div>
+                  <div class="text-[10px] text-slate-400">${log.time} ${log.ref ? `• ${log.ref}` : ''}</div>
+                </div>
+                <span class="font-display font-black text-electric">+Rp ${log.amount.toLocaleString('id-ID')}</span>
+              </div>
+            `
+            )
+            .join('');
+        }
+      }
+
+      // ============================================================
+      // UNDUH FILE PENDUKUNG APK (MANIFEST.JSON & PANDUAN.TXT)
+      // ============================================================
+      function triggerTextDownload(filename, content, mimeType = 'text/plain;charset=utf-8') {
+        const blob = new Blob([content], { type: mimeType });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        playSound('coin');
+        notifyToast(`📥 File ${filename} berhasil diunduh!`, 'green');
+      }
+
+      // ============================================================
+      // INISIALISASI & EVENT LISTENERS
+      // ============================================================
+      document.addEventListener('DOMContentLoaded', () => {
+        initFomoTicker();
+        renderHeaderAndVipUI();
+        renderCheckinCalendar();
+        renderTasksList();
+        renderDailyChests();
+        renderRedeemCatalog();
+        renderRedeemHistory();
+        renderVipPackages();
+
+        if (window.lucide) window.lucide.createIcons();
+
+        // Bottom Navigation
+        document.querySelectorAll('.bottom-nav-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const target = btn.getAttribute('data-nav-target');
+            if (target) switchMainTab(target);
+          });
+        });
+
+        // Shortcut VIP di Header & Banner
+        document.getElementById('headerVipShortcutBtn')?.addEventListener('click', () => switchMainTab('vip'));
+        document.getElementById('bannerGoVipBtn')?.addEventListener('click', () => switchMainTab('vip'));
+
+        // Toggle Audio
+        document.getElementById('toggleAudioBtn')?.addEventListener('click', () => {
+          state.soundEnabled = !state.soundEnabled;
+          saveState();
+          const icon = document.getElementById('audioIcon');
+          if (icon) {
+            icon.setAttribute('data-lucide', state.soundEnabled ? 'volume-2' : 'volume-x');
+            icon.className = state.soundEnabled ? 'w-4 h-4 text-electric' : 'w-4 h-4 text-slate-500';
+            if (window.lucide) window.lucide.createIcons();
+          }
+          if (state.soundEnabled) playSound('tap');
+          notifyToast(state.soundEnabled ? '🔊 Efek suara aktif' : '🔇 Efek suara dimatikan', 'green');
+        });
+
+        // Absen Harian 7 Hari
+        document.getElementById('claimCheckinBtn')?.addEventListener('click', () => {
+          if (state.checkedInToday) return;
+          const baseRewards = [100, 150, 200, 250, 350, 500, 1500];
+          const mult = state.isVip ? 2 : 1;
+
+          state.streakDays = state.streakDays >= 7 ? 1 : state.streakDays + 1;
+          state.checkedInToday = true;
+
+          const coinsWon = baseRewards[state.streakDays - 1] * mult;
+          const ticketsWon = state.streakDays === 7 ? 3 : 1;
+
+          state.coins += coinsWon;
+          state.tickets += ticketsWon;
+
+          saveState();
+          renderHeaderAndVipUI();
+          renderCheckinCalendar();
+          renderRedeemCatalog();
+          playSound('coin');
+          hapticPulse([30, 40, 60]);
+          triggerConfetti();
+          notifyToast(`🔥 Absen Hari ke-${state.streakDays}! +${coinsWon} Koin & +${ticketsWon} Tiket!`, 'gold');
+        });
+
+        // Filter Kategori Tugas
+        document.querySelectorAll('.task-cat-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            currentTaskCategory = btn.getAttribute('data-task-cat') || 'semua';
+            document.querySelectorAll('.task-cat-btn').forEach(b => {
+              b.className = 'task-cat-btn shrink-0 px-3 py-1.5 rounded-xl bg-surface border border-white/10 text-slate-300 font-bold text-xs transition';
+            });
+            btn.className = 'task-cat-btn shrink-0 px-3 py-1.5 rounded-xl bg-electric text-void font-extrabold text-xs transition';
+            renderTasksList();
+            playSound('tap');
+          });
+        });
+
+        // Klik Tombol di Daftar Tugas (Delegasi Event)
+        document.getElementById('tasksContainer')?.addEventListener('click', e => {
+          const btn = e.target.closest('.task-action-btn');
+          if (!btn) return;
+          const action = btn.getAttribute('data-action');
+          const taskId = btn.getAttribute('data-task-id');
+
+          if (action === 'need-vip') {
+            playSound('warn');
+            notifyToast('👑 Aktifkan VIP SULTAN untuk membuka misi eksklusif ini!', 'gold');
+            switchMainTab('vip');
+            return;
+          }
+
+          if (action === 'start' && taskId) {
+            openTaskRunner(taskId);
+            return;
+          }
+
+          if (action === 'claim' && taskId) {
+            const task = masterTasks.find(t => t.id === taskId);
+            if (!task || state.taskStatuses[taskId] !== 'ready') return;
+
+            const mult = state.isVip ? 2 : 1;
+            const coinsEarned = task.baseCoins * mult;
+
+            state.taskStatuses[taskId] = 'claimed';
+            state.coins += coinsEarned;
+            state.tickets += task.tickets;
+
+            saveState();
+            renderHeaderAndVipUI();
+            renderTasksList();
+            renderRedeemCatalog();
+            playSound('coin');
+            hapticPulse([25, 45]);
+            triggerConfetti();
+            notifyToast(`🪙 Berhasil klaim +${coinsEarned} Koin${task.tickets ? ` & +${task.tickets} Tiket` : ''}!`, 'green');
+          }
+        });
+
+        document.getElementById('closeTaskRunnerBtn')?.addEventListener('click', closeTaskRunner);
+
+        // Roda Spin Hoki
+        document.getElementById('spinNowBtn')?.addEventListener('click', runSpinWheel8);
+        document.getElementById('wheelCenterBtn')?.addEventListener('click', runSpinWheel8);
+
+        document.getElementById('exchangeCoinForTicketBtn')?.addEventListener('click', () => {
+          if (state.coins < 300) {
+            playSound('warn');
+            notifyToast('🪙 Koin belum cukup (butuh 300 Koin untuk 1 Tiket Spin).', 'pink');
+            return;
+          }
+          state.coins -= 300;
+          state.tickets += 1;
+          saveState();
+          renderHeaderAndVipUI();
+          renderRedeemCatalog();
+          playSound('tap');
+          notifyToast('🎟️ Berhasil menukar 300 Koin jadi 1 Tiket Spin!', 'green');
+        });
+
+        // 3 Peti Misteri Harian
+        document.getElementById('dailyChestsGrid')?.addEventListener('click', e => {
+          const btn = e.target.closest('.daily-chest-btn');
+          if (!btn || btn.disabled) return;
+          const idx = Number(btn.getAttribute('data-chest-idx'));
+          if (state.dailyChestsOpened[idx]) return;
+
+          state.dailyChestsOpened[idx] = true;
+          const pool = [150, 250, 400, 650, 1200];
+          const baseWin = pool[Math.floor(Math.random() * pool.length)];
+          const totalWin = baseWin * (state.isVip ? 2 : 1);
+
+          state.coins += totalWin;
+          saveState();
+          renderHeaderAndVipUI();
+          renderDailyChests();
+          renderRedeemCatalog();
+          playSound('coin');
+          hapticPulse([30, 50]);
+          triggerConfetti();
+          notifyToast(`🎁 Isi Peti Misteri: +${totalWin} Koin!`, 'gold');
+        });
+
+        // Mini Game Reaksi Kilat
+        const holdBtn = document.getElementById('reactionHoldBtn');
+        if (holdBtn) {
+          holdBtn.addEventListener('mousedown', handleReactionDown);
+          holdBtn.addEventListener('mouseup', handleReactionUp);
+          holdBtn.addEventListener('mouseleave', () => {
+            if (reactionGame.status === 'wait' || reactionGame.status === 'go') {
+              handleReactionUp(new Event('mouseup'));
+            }
+          });
+          holdBtn.addEventListener('touchstart', handleReactionDown, { passive: false });
+          holdBtn.addEventListener('touchend', handleReactionUp, { passive: false });
+        }
+
+        // Filter Kategori Tukar Koin
+        document.querySelectorAll('.reward-cat-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            currentRewardCategory = btn.getAttribute('data-reward-cat') || 'semua';
+            document.querySelectorAll('.reward-cat-btn').forEach(b => {
+              b.className = 'reward-cat-btn shrink-0 px-3 py-1.5 rounded-xl bg-surface border border-white/10 text-slate-300 font-bold text-xs transition';
+            });
+            btn.className = 'reward-cat-btn shrink-0 px-3 py-1.5 rounded-xl bg-goldVip text-void font-extrabold text-xs transition';
+            renderRedeemCatalog();
+            playSound('tap');
+          });
+        });
+
+        // Buka Modal Tukar Koin
+        document.getElementById('redeemCatalogContainer')?.addEventListener('click', e => {
+          const btn = e.target.closest('.open-redeem-btn');
+          if (!btn) return;
+          const id = btn.getAttribute('data-redeem-id');
+          const item = redeemCatalog.find(r => r.id === id);
+          if (!item) return;
+
+          if (state.coins < item.cost) {
+            playSound('warn');
+            notifyToast(`🪙 Koin kurang ${(item.cost - state.coins).toLocaleString('id-ID')} lagi untuk ${item.title}!`, 'pink');
+            return;
+          }
+
+          selectedRedeemItem = item;
+          document.getElementById('rfItemTitle').textContent = item.title;
+          document.getElementById('rfItemCost').textContent = `Biaya Penukaran: ${item.cost.toLocaleString('id-ID')} Koin`;
+          document.getElementById('rfTargetLabel').textContent = item.targetLabel;
+          document.getElementById('rfTargetAccountInput').value = '';
+          document.getElementById('rfOwnerNameInput').value = '';
+
+          const modal = document.getElementById('redeemFormModal');
+          modal.classList.remove('hidden');
+          modal.classList.add('flex');
+          playSound('tap');
+        });
+
+        document.getElementById('closeRedeemModalBtn')?.addEventListener('click', () => {
+          document.getElementById('redeemFormModal')?.classList.add('hidden');
+          document.getElementById('redeemFormModal')?.classList.remove('flex');
+        });
+
+        // Proses Submit Penukaran Koin
+        document.getElementById('confirmRedeemSubmitBtn')?.addEventListener('click', () => {
+          if (!selectedRedeemItem) return;
+          const targetVal = document.getElementById('rfTargetAccountInput').value.trim();
+          const ownerVal = document.getElementById('rfOwnerNameInput').value.trim();
+
+          if (targetVal.length < 6) {
+            playSound('warn');
+            notifyToast('Masukkan nomor DANA / HP tujuan dengan benar!', 'pink');
+            return;
+          }
+
+          if (state.coins < selectedRedeemItem.cost) {
+            playSound('warn');
+            notifyToast('Saldo koin tidak mencukupi.', 'pink');
+            return;
+          }
+
+          state.coins -= selectedRedeemItem.cost;
+          const trxCode = `WD-${Math.floor(100000 + Math.random() * 900000)}`;
+          const nowStr = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+
+          state.redeemHistory.unshift({
+            title: selectedRedeemItem.title,
+            target: ownerVal ? `${targetVal} (${ownerVal})` : targetVal,
+            code: trxCode,
+            status: state.isVip ? 'Prioritas VIP • Diproses' : 'Diproses',
+            time: `Hari ini, ${nowStr}`
+          });
+
+          saveState();
+          renderHeaderAndVipUI();
+          renderRedeemCatalog();
+          renderRedeemHistory();
+
+          document.getElementById('redeemFormModal')?.classList.add('hidden');
+          document.getElementById('redeemFormModal')?.classList.remove('flex');
+
+          playSound('coin');
+          hapticPulse([35, 45, 75]);
+          triggerConfetti();
+          notifyToast(`🎉 Penukaran ${selectedRedeemItem.title} berhasil diajukan!`, 'gold');
+        });
+
+        // Salin Kode Transaksi di Riwayat
+        document.getElementById('redeemHistoryContainer')?.addEventListener('click', e => {
+          const btn = e.target.closest('.copy-trx-btn');
+          if (!btn) return;
+          const code = btn.getAttribute('data-copy-trx');
+          if (code) copyToClipboardSafe(code, 'Kode Transaksi');
+        });
+
+        // Pilih Paket VIP & Checkout DANA
+        document.getElementById('vipPackagesContainer')?.addEventListener('click', e => {
+          const btn = e.target.closest('.choose-vip-plan-btn');
+          if (!btn) return;
+          openVipCheckoutModal({
+            id: btn.getAttribute('data-plan-id'),
+            name: btn.getAttribute('data-plan-name'),
+            price: Number(btn.getAttribute('data-plan-price')),
+            bonusTickets: Number(btn.getAttribute('data-plan-tickets'))
+          });
+        });
+
+        document.getElementById('quickCopyDanaBtn')?.addEventListener('click', () => {
+          copyToClipboardSafe(state.adminConfig.danaNumber, 'Nomor DANA Tujuan');
+        });
+
+        document.getElementById('vpCopyDanaBtn')?.addEventListener('click', () => {
+          copyToClipboardSafe(state.adminConfig.danaNumber, 'Nomor DANA Tujuan');
+        });
+
+        document.getElementById('vpCopyAmountBtn')?.addEventListener('click', () => {
+          if (selectedVipCheckout) {
+            copyToClipboardSafe(String(selectedVipCheckout.totalUniqueAmount), 'Nominal Transfer Unik');
+          }
+        });
+
+        document.getElementById('closeVipPayModalBtn')?.addEventListener('click', () => {
+          document.getElementById('vipPaymentModal')?.classList.add('hidden');
+          document.getElementById('vipPaymentModal')?.classList.remove('flex');
+        });
+
+        // Konfirmasi Sudah Transfer DANA untuk Aktivasi VIP
+        document.getElementById('confirmVipTransferBtn')?.addEventListener('click', () => {
+          if (!selectedVipCheckout) return;
+          const sender = document.getElementById('vpSenderNameInput').value.trim();
+          const refNote = document.getElementById('vpRefNoteInput').value.trim();
+
+          if (sender.length < 3) {
+            playSound('warn');
+            notifyToast('Isi Nama atau Nomor DANA pengirim terlebih dahulu!', 'pink');
+            return;
+          }
+
+          state.isVip = true;
+          state.vipPlanName = selectedVipCheckout.name;
+          state.tickets += selectedVipCheckout.bonusTickets;
+
+          const nowStr = new Date().toLocaleString('id-ID', {
+            day: '2-digit',
+            month: 'short',
+            hour: '2-digit',
+            minute: '2-digit'
+          });
+
+          state.vipPaymentLogs.unshift({
+            sender,
+            plan: selectedVipCheckout.name,
+            amount: selectedVipCheckout.totalUniqueAmount,
+            ref: refNote,
+            time: nowStr
+          });
+
+          saveState();
+          renderHeaderAndVipUI();
+          renderCheckinCalendar();
+          renderTasksList();
+
+          document.getElementById('vipPaymentModal')?.classList.add('hidden');
+          document.getElementById('vipPaymentModal')?.classList.remove('flex');
+
+          playSound('coin');
+          hapticPulse([40, 50, 90]);
+          triggerConfetti();
+          notifyToast(`👑 Selamat! VIP SULTAN aktif & +${selectedVipCheckout.bonusTickets} Tiket Spin ditambahkan!`, 'gold');
+        });
+
+        // Modal Pengaturan Pemilik Aplikasi
+        document.getElementById('openAdminModalBtn')?.addEventListener('click', () => {
+          renderAdminModalValues();
+          const modal = document.getElementById('adminSettingsModal');
+          modal.classList.remove('hidden');
+          modal.classList.add('flex');
+          playSound('tap');
+        });
+
+        document.getElementById('closeAdminModalBtn')?.addEventListener('click', () => {
+          document.getElementById('adminSettingsModal')?.classList.add('hidden');
+          document.getElementById('adminSettingsModal')?.classList.remove('flex');
+        });
+
+        document.getElementById('saveAdminConfigBtn')?.addEventListener('click', () => {
+          const newNum = document.getElementById('adminDanaNumber').value.trim();
+          const newOwner = document.getElementById('adminDanaOwner').value.trim();
+          const p7 = Math.max(1000, Number(document.getElementById('adminPrice7d').value) || 5000);
+          const p30 = Math.max(1000, Number(document.getElementById('adminPrice30d').value) || 15000);
+          const pLife = Math.max(1000, Number(document.getElementById('adminPriceLife').value) || 39000);
+
+          if (newNum) state.adminConfig.danaNumber = newNum;
+          if (newOwner) state.adminConfig.danaOwner = newOwner;
+          state.adminConfig.price7d = p7;
+          state.adminConfig.price30d = p30;
+          state.adminConfig.priceLife = pLife;
+
+          saveState();
+          renderHeaderAndVipUI();
+          renderVipPackages();
+          playSound('coin');
+          notifyToast('✅ Pengaturan Rekening DANA & Harga VIP berhasil disimpan!', 'green');
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
